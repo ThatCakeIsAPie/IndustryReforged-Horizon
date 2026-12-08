@@ -32,6 +32,10 @@
   "block.industry_reforged.deep_bore_drill": "Deep Bore Strip Drill",
   "block.industry_reforged.steel_casing": "Steel Machine Casing",
   "block.industry_reforged.reinforced_concrete": "Reinforced Concrete",
+  "block.industry_reforged.industrial_crusher_3x3": "Industrial Crusher Mill (3x3x3 Prefab)",
+  "block.industry_reforged.industrial_arc_furnace_3x3": "Industrial Arc Furnace (3x3x3 Prefab)",
+  "block.industry_reforged.industrial_arc_furnace_5x5": "Mega Arc Furnace (5x5x5 Prefab)",
+  "block.industry_reforged.aluminum_potline_5x5": "Aluminum Electrolysis Potline (5x5x5 Prefab)",
   "block.industry_reforged.hv_pylon": "HV Transmission Pylon (33kV)",
   "block.industry_reforged.ehv_pylon": "EHV Lattice Pylon (230kV)",
   "block.industry_reforged.vacuum_item_pipe": "Vacuum Pneumatic Pipe",
@@ -103,5 +107,9 @@
   "item.industry_reforged.helium3_canister": "Helium-3 Canister",
   "item.industry_reforged.superconductor_cable": "Superconductor Cable",
   "item.industry_reforged.iridium_power_armor": "Iridium Power Armor",
-  "item.industry_reforged.personal_roboport": "Personal Roboport Backpack"
+  "item.industry_reforged.personal_roboport": "Personal Roboport Backpack",
+  "fluid.industry_reforged.crude_oil": "Crude Oil",
+  "fluid.industry_reforged.refined_fuel": "Refined Fuel",
+  "fluid.industry_reforged.sulfuric_acid": "Sulfuric Acid",
+  "fluid.industry_reforged.rocket_fuel": "Refined Rocket Fuel"
 }

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IFI",
+    "PCP",
+    "IRI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "F": "minecraft:flint",
+    "P": "minecraft:piston",
+    "C": "industry_reforged:heavy_copper_coil",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "industry_reforged:electric_crusher",
+    "count": 1
+  }
+}

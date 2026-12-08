@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CCC",
+    "CCC"
+  ],
+  "key": {
+    "C": "industry_reforged:coal_coke"
+  },
+  "result": {
+    "id": "industry_reforged:carbon_anode",
+    "count": 2
+  }
+}

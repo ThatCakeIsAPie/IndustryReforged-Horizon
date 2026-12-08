@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "RCR"
+  ],
+  "key": {
+    "R": "minecraft:redstone",
+    "C": "industry_reforged:copper_wire_lv"
+  },
+  "result": {
+    "id": "industry_reforged:signal_wire",
+    "count": 8
+  }
+}

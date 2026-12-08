@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SAS",
+    "HCH",
+    "SAS"
+  ],
+  "key": {
+    "S": "industry_reforged:steel_ingot",
+    "A": "industry_reforged:alternator",
+    "H": "industry_reforged:heavy_copper_coil",
+    "C": "industry_reforged:steel_casing"
+  },
+  "result": {
+    "id": "industry_reforged:gas_turbine",
+    "count": 1
+  }
+}

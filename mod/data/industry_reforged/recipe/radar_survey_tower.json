@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " A ",
+    "ACA",
+    "SRS"
+  ],
+  "key": {
+    "A": "industry_reforged:aluminum_ingot",
+    "C": "industry_reforged:electronic_circuit",
+    "S": "industry_reforged:steel_casing",
+    "R": "minecraft:compass"
+  },
+  "result": {
+    "id": "industry_reforged:radar_survey_tower",
+    "count": 1
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "III",
+    "HCH",
+    "III"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "H": "industry_reforged:heavy_copper_coil",
+    "C": "industry_reforged:copper_wire_lv"
+  },
+  "result": {
+    "id": "industry_reforged:conveyor_motor",
+    "count": 1
+  }
+}

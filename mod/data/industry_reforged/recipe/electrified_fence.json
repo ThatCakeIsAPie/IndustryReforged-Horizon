@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SCS",
+    "SCS"
+  ],
+  "key": {
+    "S": "industry_reforged:steel_ingot",
+    "C": "industry_reforged:copper_wire_lv"
+  },
+  "result": {
+    "id": "industry_reforged:electrified_fence",
+    "count": 8
+  }
+}

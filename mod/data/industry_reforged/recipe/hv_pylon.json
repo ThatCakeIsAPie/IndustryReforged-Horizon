@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "A A",
+    " S ",
+    "S S"
+  ],
+  "key": {
+    "A": "industry_reforged:acsr_cable",
+    "S": "industry_reforged:steel_ingot"
+  },
+  "result": {
+    "id": "industry_reforged:hv_pylon",
+    "count": 4
+  }
+}

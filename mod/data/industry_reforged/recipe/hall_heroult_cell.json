@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SKS",
+    "MCR",
+    "SSS"
+  ],
+  "key": {
+    "S": "industry_reforged:steel_ingot",
+    "K": "industry_reforged:carbon_anode",
+    "M": "industry_reforged:mv_cable",
+    "C": "industry_reforged:steel_casing",
+    "R": "industry_reforged:rectifier"
+  },
+  "result": {
+    "id": "industry_reforged:hall_heroult_cell",
+    "count": 1
+  }
+}

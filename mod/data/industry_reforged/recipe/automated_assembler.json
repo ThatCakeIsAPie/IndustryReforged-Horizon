@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AFA",
+    "RCR",
+    "ASA"
+  ],
+  "key": {
+    "A": "industry_reforged:aluminum_ingot",
+    "F": "industry_reforged:filter_robot_arm",
+    "R": "industry_reforged:rectifier",
+    "C": "industry_reforged:steel_casing",
+    "S": "minecraft:crafting_table"
+  },
+  "result": {
+    "id": "industry_reforged:automated_assembler",
+    "count": 1
+  }
+}

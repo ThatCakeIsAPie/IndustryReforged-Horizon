@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "KKK",
+    "IRI"
+  ],
+  "key": {
+    "K": "minecraft:dried_kelp",
+    "I": "minecraft:iron_ingot",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "industry_reforged:powered_conveyor",
+    "count": 6
+  }
+}

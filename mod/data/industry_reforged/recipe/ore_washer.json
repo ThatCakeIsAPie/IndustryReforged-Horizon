@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IBI",
+    "SCS",
+    "IRI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "B": "minecraft:bucket",
+    "S": "industry_reforged:steel_ingot",
+    "C": "industry_reforged:heavy_copper_coil",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "industry_reforged:ore_washer",
+    "count": 1
+  }
+}

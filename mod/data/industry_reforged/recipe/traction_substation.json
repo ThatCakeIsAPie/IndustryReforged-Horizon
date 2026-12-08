@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ATA",
+    "SCS",
+    "AAA"
+  ],
+  "key": {
+    "A": "industry_reforged:acsr_cable",
+    "T": "industry_reforged:transformer_lv_mv",
+    "S": "industry_reforged:steel_ingot",
+    "C": "industry_reforged:steel_casing"
+  },
+  "result": {
+    "id": "industry_reforged:traction_substation",
+    "count": 1
+  }
+}

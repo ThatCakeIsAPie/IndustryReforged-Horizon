@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CCC",
+    "HRH",
+    "AAA"
+  ],
+  "key": {
+    "C": "industry_reforged:steel_casing",
+    "H": "industry_reforged:hall_heroult_cell",
+    "R": "industry_reforged:rectifier",
+    "A": "industry_reforged:aluminum_ingot"
+  },
+  "result": {
+    "id": "industry_reforged:aluminum_potline_5x5",
+    "count": 1
+  }
+}

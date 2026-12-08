@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "RRR",
+    "CCC",
+    "RRR"
+  ],
+  "key": {
+    "R": "industry_reforged:rubber",
+    "C": "industry_reforged:copper_wire_lv"
+  },
+  "result": {
+    "id": "industry_reforged:mv_cable",
+    "count": 12
+  }
+}

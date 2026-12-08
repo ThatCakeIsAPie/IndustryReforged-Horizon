@@ -1,25 +1,36 @@
 //! Unified level-scoped runtime coordinating all 10 Industry Reforged simulation crates
-//! (V1 Electrical/Logistics/Machines/Mining + V2 Oil/Rail/Raids/Roboports + V3 Space/Fusion)
-//! with live Horizon `LevelRef` block reading/writing and `TicketController` chunkloading.
+//! with real Horizon `LevelRef` persistence, bidirectional `ITEMS`/`FLUIDS`/`ENERGY` block-entity
+//! sync, one-click `3x3x3`/`5x5x5` prefab multiblock deployment, real quarry breaking/chunkloading,
+//! live electrical shock damage, and real wire fires.
+
+pub mod persistence;
+pub mod sync;
 
 use crate::client::update_hud_snapshot;
+use crate::world::persistence::{
+    PlacedBlockRecord, WorldSnapshot, load_world_snapshot, map_to_vec, save_world_snapshot,
+    vec_to_map,
+};
+use crate::world::sync::{
+    apply_live_hazards, pull_input_fluid, pull_input_items, push_output_fluid, push_output_items,
+    run_sync_transaction, sync_block_energy, sync_conveyor_with_world,
+};
 use ir_core::{
-    BlockPos, ConveyorId, Direction, IrConfig, ItemId, ItemStack, MOD_ID, MachineId,
-    MaintenanceQueue, QuarryId, SignalChannel, items,
+    BlockPos, ConveyorId, Direction, FluidStack, IrConfig, ItemId, ItemStack, MOD_ID, MachineId,
+    MaintenanceQueue, QuarryId, SignalChannel, fluids, items,
 };
 use ir_grid::{
     AlternatorState, BatteryBankState, BreakerPanelState, BridgeKind, ConductorKind,
     DisconnectSwitchState, GridNetwork, InsulationKind, InverterState, LightningArresterState,
     LoadCategory, MachineLoadState, MotorControllerState, NodeDevice, RectifierState,
-    ShockProtection, SynchroscopeState, TopologyBuilder, TransformerState, VoltageTier, WireBlock,
-    evaluate_shock_hazard,
+    SynchroscopeState, TopologyBuilder, TransformerState, VoltageTier, WireBlock,
 };
 use ir_logistics::{
     ConveyorEndMode, FilterRobotArm, LevelSensor, PoweredConveyorRun, SignalBus, VacuumItemPipe,
 };
 use ir_machines::{
     CoalSteamBoiler, GasTurbineGenerator, MachineKind, MachineScale, NuclearFissionReactor,
-    PowerSupply, ProcessingMachine,
+    PowerSupply, PrefabMultiblockSpec, ProcessingMachine,
 };
 use ir_mining::{BlockSample, DeepBoreDrill, GantryQuarry, MiningWorldView, QuarryBounds};
 use ir_oil::{
@@ -31,11 +42,11 @@ use ir_space::{EarthLandingPad, Helium3FusionReactor, RocketPayload, RocketSilo}
 use ir_world::{
     AutomatedTurret, ChargingPad, DroneTier, ElectrifiedFence, IndustrialHeatMap, Roboport,
 };
-use mod_api::{BlockUpdateFlags, LevelRef, ServerHost, TicketController, TicketOwner};
-use std::collections::HashMap;
+use mod_api::{BlockUpdateFlags, LevelRef, ServerHost, TicketController, TicketOwner, WorldEpoch};
+use std::collections::{HashMap, HashSet};
 use std::sync::{Mutex, OnceLock};
 
-/// Complete V1 + V2 + V3 block registry under `industry_reforged:`.
+/// Complete V1 + V2 + V3 + Prefab Multiblock block registry under `industry_reforged:`.
 pub const ALL_BLOCKS: &[&str] = &[
     // V1: Electrical & Generation
     "alternator",
@@ -71,6 +82,11 @@ pub const ALL_BLOCKS: &[&str] = &[
     "deep_bore_drill",
     "steel_casing",
     "reinforced_concrete",
+    // V1/V2: One-Click Prefab Industrial Multiblocks (3x3x3 and 5x5x5)
+    "industrial_crusher_3x3",
+    "industrial_arc_furnace_3x3",
+    "industrial_arc_furnace_5x5",
+    "aluminum_potline_5x5",
     // V2: HV/EHV, Oil, 4x Leaching, Assemblers, Nuclear, Rail, Defenses, Roboports
     "hv_pylon",
     "ehv_pylon",
@@ -154,11 +170,66 @@ pub const ALL_ITEMS: &[&str] = &[
     "personal_roboport",
 ];
 
+/// Maps a prefab multiblock block path to its `(MachineKind, MachineScale, LoadCategory, VoltageTier)`.
+pub fn prefab_definition(
+    block_path: &str,
+) -> Option<(MachineKind, MachineScale, LoadCategory, VoltageTier)> {
+    match block_path {
+        "industrial_crusher_3x3" => Some((
+            MachineKind::ElectricCrusher,
+            MachineScale::Prefab3x3x3,
+            LoadCategory::InductiveMotor,
+            VoltageTier::Mv,
+        )),
+        "industrial_arc_furnace_3x3" => Some((
+            MachineKind::ElectricArcFurnace,
+            MachineScale::Prefab3x3x3,
+            LoadCategory::Resistive,
+            VoltageTier::Mv,
+        )),
+        "industrial_arc_furnace_5x5" => Some((
+            MachineKind::ElectricArcFurnace,
+            MachineScale::Prefab5x5x5,
+            LoadCategory::Resistive,
+            VoltageTier::Mv,
+        )),
+        "aluminum_potline_5x5" => Some((
+            MachineKind::HallHeroultCell,
+            MachineScale::Prefab5x5x5,
+            LoadCategory::ElectrochemicalDc,
+            VoltageTier::Mv,
+        )),
+        _ => None,
+    }
+}
+
+/// Converts a Minecraft entity yaw (degrees) into the horizontal [`Direction`] the player is facing.
+pub fn direction_from_yaw(yaw_deg: f32) -> Direction {
+    let norm = yaw_deg.rem_euclid(360.0);
+    if !(45.0..315.0).contains(&norm) {
+        Direction::South
+    } else if norm < 135.0 {
+        Direction::West
+    } else if norm < 225.0 {
+        Direction::North
+    } else {
+        Direction::East
+    }
+}
+
 /// Authoritative world runtime state holding all Industry Reforged systems.
 #[derive(Debug)]
 pub struct WorldRuntime {
     pub config: IrConfig,
     pub tick: u64,
+    pub loaded_epoch: Option<WorldEpoch>,
+    pub dirty_save: bool,
+    /// Canonical list of placed blocks so the electrical graph reconstructs identically on reload.
+    pub placed_blocks: HashMap<BlockPos, (String, Direction)>,
+    /// Deployed `3x3x3` / `5x5x5` prefab multiblock casing blocks keyed by controller position.
+    pub prefab_footprints: HashMap<BlockPos, Vec<BlockPos>>,
+    /// Active fire positions spawned above burning wires so we can extinguish them cleanly.
+    pub active_wire_fires: HashSet<BlockPos>,
     // V1 Electrical, Logistics, Machines, Mining
     pub topology: TopologyBuilder,
     pub topology_dirty: bool,
@@ -210,6 +281,11 @@ impl WorldRuntime {
         Self {
             config: IrConfig::default(),
             tick: 0,
+            loaded_epoch: None,
+            dirty_save: false,
+            placed_blocks: HashMap::new(),
+            prefab_footprints: HashMap::new(),
+            active_wire_fires: HashSet::new(),
             topology,
             topology_dirty: false,
             grid,
@@ -246,7 +322,191 @@ impl WorldRuntime {
         }
     }
 
+    pub fn to_snapshot(&self) -> WorldSnapshot {
+        WorldSnapshot {
+            tick: self.tick,
+            placed_blocks: self
+                .placed_blocks
+                .iter()
+                .map(|(&pos, (path, facing))| PlacedBlockRecord {
+                    pos,
+                    block_path: path.clone(),
+                    facing: *facing,
+                })
+                .collect(),
+            prefab_footprints: map_to_vec(&self.prefab_footprints),
+            boilers: map_to_vec(&self.boilers),
+            machines: map_to_vec(&self.machines),
+            quarries: map_to_vec(&self.quarries),
+            strip_drills: map_to_vec(&self.strip_drills),
+            maintenance_queue: self.maintenance_queue.clone(),
+            oil_map: self.oil_map.clone(),
+            pumpjacks: map_to_vec(&self.pumpjacks),
+            liquefaction_units: map_to_vec(&self.liquefaction_units),
+            refineries: map_to_vec(&self.refineries),
+            gas_turbines: map_to_vec(&self.gas_turbines),
+            nuclear_reactors: map_to_vec(&self.nuclear_reactors),
+            substations: map_to_vec(&self.substations),
+            heat_map: self.heat_map.clone(),
+            fences: map_to_vec(&self.fences),
+            turrets: map_to_vec(&self.turrets),
+            roboports: map_to_vec(&self.roboports),
+            charging_pads: map_to_vec(&self.charging_pads),
+            rocket_silos: map_to_vec(&self.rocket_silos),
+            landing_pads: map_to_vec(&self.landing_pads),
+            fusion_reactors: map_to_vec(&self.fusion_reactors),
+            next_machine_id: self.next_machine_id,
+            next_quarry_id: self.next_quarry_id,
+        }
+    }
+
+    pub fn restore_from_snapshot(&mut self, snap: WorldSnapshot) {
+        let controller = self.quarry_ticket_controller;
+        *self = Self::new();
+        self.quarry_ticket_controller = controller;
+        self.tick = snap.tick;
+
+        // Re-register every placed block into topology & registries first.
+        for rec in &snap.placed_blocks {
+            self.on_block_placed(rec.pos, &rec.block_path, rec.facing);
+        }
+
+        // Overlay saved runtime state (wear, progress, tanks, quarry cursors, oil depletion).
+        self.prefab_footprints = vec_to_map(snap.prefab_footprints);
+        self.boilers = vec_to_map(snap.boilers);
+        self.machines = vec_to_map(snap.machines);
+        self.quarries = vec_to_map(snap.quarries);
+        self.strip_drills = vec_to_map(snap.strip_drills);
+        self.maintenance_queue = snap.maintenance_queue;
+        self.oil_map = snap.oil_map;
+        self.pumpjacks = vec_to_map(snap.pumpjacks);
+        self.liquefaction_units = vec_to_map(snap.liquefaction_units);
+        self.refineries = vec_to_map(snap.refineries);
+        self.gas_turbines = vec_to_map(snap.gas_turbines);
+        self.nuclear_reactors = vec_to_map(snap.nuclear_reactors);
+        self.substations = vec_to_map(snap.substations);
+        self.heat_map = snap.heat_map;
+        self.fences = vec_to_map(snap.fences);
+        self.turrets = vec_to_map(snap.turrets);
+        self.roboports = vec_to_map(snap.roboports);
+        self.charging_pads = vec_to_map(snap.charging_pads);
+        self.rocket_silos = vec_to_map(snap.rocket_silos);
+        self.landing_pads = vec_to_map(snap.landing_pads);
+        self.fusion_reactors = vec_to_map(snap.fusion_reactors);
+        self.next_machine_id = snap.next_machine_id;
+        self.next_quarry_id = snap.next_quarry_id;
+        self.topology_dirty = true;
+        self.dirty_save = false;
+    }
+
+    /// Validates and deploys a one-click `3x3x3` or `5x5x5` prefab multiblock into the live level.
+    pub fn deploy_prefab_multiblock(
+        &mut self,
+        host: &mut dyn ServerHost,
+        level: LevelRef,
+        origin: BlockPos,
+        block_path: &str,
+        facing: Direction,
+    ) -> Result<usize, String> {
+        let Some((kind, scale, category, tier)) = prefab_definition(block_path) else {
+            return Err("Not a prefab multiblock".into());
+        };
+        let spec = PrefabMultiblockSpec::for_machine(kind, scale);
+        let footprint = spec.footprint_positions(origin);
+
+        // Verify all footprint blocks (other than the controller at `origin`) are air/replaceable.
+        for &p in &footprint {
+            if p == origin {
+                continue;
+            }
+            let coords = [p.x, p.y, p.z];
+            if let Some(block_key) = level.block(host, coords) {
+                let id = block_key.id(host);
+                if id != "minecraft:air" && id != "minecraft:cave_air" && id != "minecraft:void_air" {
+                    return Err(format!(
+                        "Blocked at {p} by {id}: clear a {}x{}x{} area to deploy {block_path}",
+                        scale.dimensions().0,
+                        scale.dimensions().1,
+                        scale.dimensions().2
+                    ));
+                }
+            }
+        }
+
+        // Deploy real `industry_reforged:steel_casing` structure blocks across the footprint!
+        let mut deployed = Vec::new();
+        if let Some(casing_state) = host.block_state_id(&format!("{MOD_ID}:steel_casing")) {
+            for &p in &footprint {
+                if p == origin {
+                    continue;
+                }
+                if level
+                    .set_block(host, [p.x, p.y, p.z], casing_state, BlockUpdateFlags::CLIENTS)
+                    .unwrap_or(false)
+                {
+                    deployed.push(p);
+                }
+            }
+        }
+
+        let id = MachineId(self.next_machine_id);
+        self.next_machine_id += 1;
+        let machine = ProcessingMachine::new(id, origin, kind, scale);
+        let power_w = machine.requested_power_w();
+        self.machines.insert(origin, machine);
+        self.topology.place_device(
+            origin,
+            NodeDevice::MachineLoad(MachineLoadState::new(category, tier, power_w)),
+        );
+        self.placed_blocks
+            .insert(origin, (block_path.to_string(), facing));
+        self.prefab_footprints.insert(origin, deployed.clone());
+        self.topology_dirty = true;
+        self.dirty_save = true;
+        Ok(deployed.len() + 1)
+    }
+
+    /// Removes all deployed casing blocks when a prefab multiblock controller is broken.
+    pub fn teardown_prefab_multiblock(
+        &mut self,
+        host: &mut dyn ServerHost,
+        level: LevelRef,
+        origin: BlockPos,
+    ) {
+        if let Some(casings) = self.prefab_footprints.remove(&origin)
+            && let Some(air_state) = host.block_state_id("minecraft:air")
+        {
+            for p in casings {
+                let coords = [p.x, p.y, p.z];
+                if level
+                    .block(host, coords)
+                    .is_some_and(|b| b.id(host) == format!("{MOD_ID}:steel_casing"))
+                {
+                    let _ = level.set_block(host, coords, air_state, BlockUpdateFlags::CLIENTS);
+                }
+            }
+        }
+    }
+
     pub fn on_block_placed(&mut self, pos: BlockPos, block_path: &str, facing: Direction) {
+        self.placed_blocks
+            .insert(pos, (block_path.to_string(), facing));
+        self.dirty_save = true;
+
+        if let Some((kind, scale, category, tier)) = prefab_definition(block_path) {
+            let id = MachineId(self.next_machine_id);
+            self.next_machine_id += 1;
+            let machine = ProcessingMachine::new(id, pos, kind, scale);
+            let power_w = machine.requested_power_w();
+            self.machines.insert(pos, machine);
+            self.topology.place_device(
+                pos,
+                NodeDevice::MachineLoad(MachineLoadState::new(category, tier, power_w)),
+            );
+            self.topology_dirty = true;
+            return;
+        }
+
         let id = MachineId(self.next_machine_id);
         match block_path {
             "copper_wire_lv" => {
@@ -588,6 +848,7 @@ impl WorldRuntime {
     }
 
     pub fn on_block_removed(&mut self, pos: BlockPos) {
+        self.placed_blocks.remove(&pos);
         self.topology.remove_block(pos);
         self.boilers.remove(&pos);
         self.machines.remove(&pos);
@@ -606,37 +867,53 @@ impl WorldRuntime {
         self.fusion_reactors.remove(&pos);
         self.quarries.retain(|_, q| q.controller_pos != pos);
         self.strip_drills.retain(|_, d| d.origin != pos);
+        self.conveyors.retain(|_, c| c.origin != pos);
         self.topology_dirty = true;
+        self.dirty_save = true;
     }
 
-    /// Evaluates shock hazard when an entity steps on `pos` (bare/damaged wire or electrified fence).
-    pub fn check_step_shock(&mut self, pos: BlockPos) -> Option<String> {
-        if let Some(fence) = self.fences.get(&pos) {
-            let dmg = fence.contact_damage_hearts();
-            if dmg > 0.0 {
-                let msg = format!("SHOCK! Electrified Fence ({:.0} V) — {dmg:.1} hearts", fence.voltage_v);
-                self.last_alert = Some(msg.clone());
-                return Some(msg);
+    /// Manually pours `1,000 mB` of Water from a vanilla Water Bucket into a Boiler, Ore Washer,
+    /// or Nuclear Reactor so players can operate early-game fluid machines without pipes!
+    pub fn try_fill_water_bucket(&mut self, pos: BlockPos) -> Option<String> {
+        let water = FluidStack::new(fluids::water(), 1_000);
+        if let Some(boiler) = self.boilers.get_mut(&pos) {
+            let added = boiler.water_tank.insert(&water);
+            if added > 0 {
+                self.dirty_save = true;
+                return Some(format!(
+                    "Coal Steam Boiler water: {}/{} mB",
+                    boiler.water_tank.amount_mb(),
+                    boiler.water_tank.capacity_mb()
+                ));
             }
         }
-        if let Some(&nid) = self.grid.graph.pos_to_node.get(&pos)
-            && let Some(node) = self.grid.node(nid)
-            && let Some(hazard) =
-                evaluate_shock_hazard(node.voltage_v, InsulationKind::Bare, ShockProtection::None)
+        if let Some(machine) = self.machines.get_mut(&pos)
+            && machine.kind == MachineKind::OreWasher
         {
-            let msg = format!(
-                "SHOCK! {:.0} V exposed conductor ({:.1} hearts{})",
-                hazard.voltage_v,
-                hazard.hearts_damage,
-                if hazard.sets_fire { ", IGNITED!" } else { "" }
-            );
-            self.last_alert = Some(msg.clone());
-            return Some(msg);
+            let added = machine.fluid_tank.insert(&water);
+            if added > 0 {
+                self.dirty_save = true;
+                return Some(format!(
+                    "Ore Washer water: {}/{} mB",
+                    machine.fluid_tank.amount_mb(),
+                    machine.fluid_tank.capacity_mb()
+                ));
+            }
+        }
+        if let Some(reactor) = self.nuclear_reactors.get_mut(&pos) {
+            let added = reactor.coolant_tank.insert(&water);
+            if added > 0 {
+                self.dirty_save = true;
+                return Some(format!(
+                    "Nuclear Reactor coolant: {}/{} mB",
+                    reactor.coolant_tank.amount_mb(),
+                    reactor.coolant_tank.capacity_mb()
+                ));
+            }
         }
         None
     }
 
-    /// Toggles a Disconnect Switch, resets a tripped Breaker Panel, or services a worn machine at `pos`.
     pub fn wrench_interact(&mut self, pos: BlockPos) -> Option<String> {
         if let Some(&nid) = self.grid.graph.pos_to_node.get(&pos)
             && let Some(node) = self.grid.node_mut(nid)
@@ -644,6 +921,7 @@ impl WorldRuntime {
             match &mut node.device {
                 NodeDevice::BreakerPanel(panel) => {
                     let c = panel.primary_circuit_mut();
+                    self.dirty_save = true;
                     if c.tripped {
                         c.reset();
                         return Some(format!("Reset Breaker Panel at {pos} ({:.0} A)", c.rated_amps));
@@ -657,6 +935,7 @@ impl WorldRuntime {
                 }
                 NodeDevice::DisconnectSwitch(sw) => {
                     sw.closed = !sw.closed;
+                    self.dirty_save = true;
                     return Some(format!(
                         "Disconnect Switch at {pos} -> {}",
                         if sw.closed { "CLOSED" } else { "LOCKED OPEN" }
@@ -667,12 +946,12 @@ impl WorldRuntime {
         }
         if let Some(machine) = self.machines.get_mut(&pos) {
             machine.service(&mut self.maintenance_queue);
+            self.dirty_save = true;
             return Some(format!("Serviced {} at {pos}", machine.kind.as_str()));
         }
         None
     }
 
-    /// Samples the subsurface oil reservoir at `pos` (Core Sampler / Radar Survey Tower).
     pub fn sample_oil_at(&self, pos: BlockPos, tier: ProspectingTier) -> String {
         let hits = run_prospecting_scan(tier, pos, &self.oil_map);
         match hits.first() {
@@ -687,7 +966,6 @@ impl WorldRuntime {
         }
     }
 
-    /// Formats a live Multimeter / Engineer's Goggles telemetry string for `pos`.
     pub fn inspect_position(&self, pos: BlockPos) -> String {
         if let Some(&node_id) = self.grid.graph.pos_to_node.get(&pos)
             && let Some(node) = self.grid.node(node_id)
@@ -741,6 +1019,15 @@ impl WorldRuntime {
                 _ => return format!("Grid Node {pos} | {:.0} V", node.voltage_v),
             }
         }
+        if let Some(boiler) = self.boilers.get(&pos) {
+            return format!(
+                "Coal Steam Boiler | {:.0}°C | Water {}/{} mB | Output {:.0} W",
+                boiler.temperature_c,
+                boiler.water_tank.amount_mb(),
+                boiler.water_tank.capacity_mb(),
+                boiler.shaft_power_output_w
+            );
+        }
         if let Some(silo) = self.rocket_silos.get(&pos) {
             return format!(
                 "Rocket Silo | {:.0}% assembled | Status: {:?}",
@@ -751,18 +1038,78 @@ impl WorldRuntime {
         format!("No energized Industry Reforged component at {pos}")
     }
 
-    /// Runs one authoritative server tick for a live Horizon level (with real chunk forcing and
-    /// real block breaking/placing for Gantry Quarries and Deep Bore Drills!).
+    /// Runs one full authoritative server tick for a live Horizon level:
+    /// 1. Auto-restores saved state on first tick of a world epoch.
+    /// 2. Syncs inputs FROM Horizon `ITEMS`/`FLUIDS` block-entity containers.
+    /// 3. Solves `ir-grid` + ticks boilers/machines/oil/quarries/conveyors/roboports/silos.
+    /// 4. Pushes outputs BACK to Horizon `ITEMS`/`FLUIDS`/`ENERGY` block-entity containers.
+    /// 5. Applies real entity shock damage & wire fires in-world.
+    /// 6. Persists `WorldSnapshot` cleanly to `Holder::Level`.
     pub fn tick_level(&mut self, host: &mut dyn ServerHost, level: LevelRef) {
+        // 0. Load saved level state once per world open / epoch.
+        let epoch = level.epoch();
+        if self.loaded_epoch != Some(epoch) {
+            if let Some(snap) = load_world_snapshot(host) {
+                self.restore_from_snapshot(snap);
+            }
+            self.loaded_epoch = Some(epoch);
+        }
+
         self.tick += 1;
         if self.topology_dirty {
             self.grid = GridNetwork::from_graph(self.topology.build());
             self.topology_dirty = false;
         }
 
-        // 1. Tick generators (Coal Boiler, Gas Turbine, Nuclear Reactor, He-3 Fusion).
-        for boiler in self.boilers.values_mut() {
-            let _ = boiler.tick();
+        // 1. Pull real player/hopper/belt inputs from Horizon block-entity storage in 1 transaction.
+        run_sync_transaction(host, |host, tx| {
+            for (&pos, boiler) in &mut self.boilers {
+                pull_input_items(host, tx, level, pos, &mut boiler.fuel_inv, 2);
+                pull_input_fluid(host, tx, level, pos, &mut boiler.water_tank, 0);
+            }
+            for (&pos, machine) in &mut self.machines {
+                pull_input_items(host, tx, level, pos, &mut machine.input_inv, 3);
+                if matches!(
+                    machine.kind,
+                    MachineKind::OreWasher | MachineKind::ChemicalLeacher
+                ) {
+                    pull_input_fluid(host, tx, level, pos, &mut machine.fluid_tank, 0);
+                }
+            }
+            for (&pos, liq) in &mut self.liquefaction_units {
+                pull_input_items(host, tx, level, pos, &mut liq.coal_inv, 4);
+                pull_input_fluid(host, tx, level, pos, &mut liq.steam_tank, 0);
+            }
+            for (&pos, refinery) in &mut self.refineries {
+                pull_input_fluid(host, tx, level, pos, &mut refinery.crude_in, 0);
+            }
+            for (&pos, turbine) in &mut self.gas_turbines {
+                pull_input_fluid(host, tx, level, pos, &mut turbine.fuel_tank, 0);
+            }
+            for (&pos, reactor) in &mut self.nuclear_reactors {
+                pull_input_items(host, tx, level, pos, &mut reactor.fuel_inv, 2);
+                pull_input_fluid(host, tx, level, pos, &mut reactor.coolant_tank, 0);
+            }
+            for (&pos, silo) in &mut self.rocket_silos {
+                pull_input_items(host, tx, level, pos, &mut silo.parts_inv, 8);
+                pull_input_fluid(host, tx, level, pos, &mut silo.fuel_tank, 0);
+            }
+            for (&pos, fusion) in &mut self.fusion_reactors {
+                pull_input_items(host, tx, level, pos, &mut fusion.fuel_inv, 4);
+            }
+        });
+
+        // 2. Tick boilers & dynamically update adjacent standalone Alternator outputs!
+        for (&boiler_pos, boiler) in &mut self.boilers {
+            let watts = boiler.tick();
+            for (_, adj) in boiler_pos.neighbors_6() {
+                if let Some(&nid) = self.grid.graph.pos_to_node.get(&adj)
+                    && let Some(node) = self.grid.node_mut(nid)
+                    && let NodeDevice::Alternator(alt) = &mut node.device
+                {
+                    alt.max_power_w = watts.max(0.0);
+                }
+            }
         }
         for turbine in self.gas_turbines.values_mut() {
             let _ = turbine.tick();
@@ -774,7 +1121,7 @@ impl WorldRuntime {
             let _ = fusion.tick(true);
         }
 
-        // 2. Solve collapsed electrical grid in O(nodes + edges).
+        // 3. Solve collapsed electrical grid in O(nodes + edges).
         self.grid.tick_network();
         if let Some(fire) = self.grid.events.wire_fires.last() {
             self.last_alert = Some(format!(
@@ -788,16 +1135,16 @@ impl WorldRuntime {
             ));
         }
 
-        // 3. Tick V1/V2 processing machines + pumpjacks + refineries + rocket silos.
-        for (pos, machine) in &mut self.machines {
-            let supply = power_supply_at(&self.grid, *pos);
+        // 4. Tick industrial machines, pumpjacks, refineries, roboports, and silos.
+        for (&pos, machine) in &mut self.machines {
+            let supply = power_supply_at(&self.grid, pos);
             if machine.tick(self.tick, supply, &self.config, &mut self.maintenance_queue) {
                 self.heat_map
-                    .emit_activity(*pos, machine.requested_power_w() / 1_000_000.0);
+                    .emit_activity(pos, machine.requested_power_w() / 1_000_000.0);
             }
         }
-        for (pos, jack) in &mut self.pumpjacks {
-            let speed = power_supply_at(&self.grid, *pos).speed_ratio;
+        for (&pos, jack) in &mut self.pumpjacks {
+            let speed = power_supply_at(&self.grid, pos).speed_ratio;
             jack.tick(speed, &mut self.oil_map);
         }
         for liq in self.liquefaction_units.values_mut() {
@@ -809,8 +1156,6 @@ impl WorldRuntime {
         for silo in self.rocket_silos.values_mut() {
             let _ = silo.tick(true);
         }
-
-        // 4. Tick Roboport automated maintenance dispatch + Heat Map decay.
         for roboport in self.roboports.values_mut() {
             let serviced = roboport.dispatch_repairs(true, &mut self.maintenance_queue);
             for ticket in serviced {
@@ -821,14 +1166,7 @@ impl WorldRuntime {
         }
         self.heat_map.decay_tick();
 
-        // 5. Tick conveyors.
-        self.signal_bus.clear();
-        for belt in self.conveyors.values_mut() {
-            let _ = belt.tick(None);
-        }
-
-        // 6. Force quarry chunks via TicketController and tick Gantry Quarries & Deep Bore Drills
-        //    against the REAL Horizon LevelRef!
+        // 5. Force quarry chunks via TicketController & dig real Horizon blocks!
         if let Some(controller) = self.quarry_ticket_controller {
             for quarry in self.quarries.values() {
                 let owner = TicketOwner::Block([
@@ -843,7 +1181,6 @@ impl WorldRuntime {
                 }
             }
         }
-
         let mut world_adapter = HorizonLevelMiningWorld::new(host, level);
         for quarry in self.quarries.values_mut() {
             let speed = power_supply_at(&self.grid, quarry.controller_pos).speed_ratio;
@@ -854,7 +1191,76 @@ impl WorldRuntime {
             drill.tick(speed, &mut world_adapter, None);
         }
 
-        // 7. Update client Goggles HUD telemetry snapshot.
+        // 6. Push ALL produced items, fluids, and energy BACK into Horizon block entities & move belts!
+        self.signal_bus.clear();
+        run_sync_transaction(host, |host, tx| {
+            for (&pos, boiler) in &mut self.boilers {
+                push_output_fluid(host, tx, level, pos, &mut boiler.steam_tank, 1);
+            }
+            for (&pos, machine) in &mut self.machines {
+                push_output_items(host, tx, level, pos, &mut machine.output_inv, 3);
+                let supplied_w = power_supply_at(&self.grid, pos).speed_ratio * machine.requested_power_w();
+                sync_block_energy(host, tx, level, pos, supplied_w);
+            }
+            for (&pos, jack) in &mut self.pumpjacks {
+                push_output_fluid(host, tx, level, pos, &mut jack.output_tank, 0);
+            }
+            for (&pos, liq) in &mut self.liquefaction_units {
+                push_output_fluid(host, tx, level, pos, &mut liq.oil_tank, 1);
+            }
+            for (&pos, refinery) in &mut self.refineries {
+                push_output_items(host, tx, level, pos, &mut refinery.solids_out, 0);
+                push_output_fluid(host, tx, level, pos, &mut refinery.refined_fuel_out, 1);
+                push_output_fluid(host, tx, level, pos, &mut refinery.sulfuric_acid_out, 2);
+            }
+            for quarry in self.quarries.values_mut() {
+                push_output_items(host, tx, level, quarry.controller_pos, &mut quarry.output_buffer, 0);
+            }
+            for drill in self.strip_drills.values_mut() {
+                push_output_items(host, tx, level, drill.origin, &mut drill.internal_buffer, 0);
+            }
+            for belt in self.conveyors.values_mut() {
+                sync_conveyor_with_world(host, tx, level, belt);
+            }
+        });
+
+        // 7. Apply real entity shock damage & spawn/extinguish real `minecraft:fire` blocks every 5 ticks!
+        if self.tick % 5 == 0 {
+            let mut hazard_blocks = Vec::new();
+            for (&pos, fence) in &self.fences {
+                if fence.energized {
+                    hazard_blocks.push((pos, fence.voltage_v, InsulationKind::Bare));
+                }
+            }
+            let mut burning_now = HashSet::new();
+            for edge in &self.grid.graph.edges {
+                if let Some(from_node) = self.grid.node(edge.from) {
+                    if edge.on_fire {
+                        burning_now.insert(from_node.pos);
+                    }
+                    if from_node.voltage_v >= 120.0 && edge.insulation == InsulationKind::Bare {
+                        hazard_blocks.push((from_node.pos, from_node.voltage_v, edge.insulation));
+                    }
+                }
+            }
+            let extinguished: Vec<BlockPos> = self
+                .active_wire_fires
+                .difference(&burning_now)
+                .copied()
+                .collect();
+            let burning_vec: Vec<BlockPos> = burning_now.iter().copied().collect();
+            apply_live_hazards(host, level, &hazard_blocks, &burning_vec, &extinguished);
+            self.active_wire_fires = burning_now;
+        }
+
+        // 8. Periodically persist WorldRuntime into Horizon's level SavedData attachment.
+        if self.dirty_save || self.tick % 100 == 0 {
+            let snap = self.to_snapshot();
+            save_world_snapshot(host, &snap);
+            self.dirty_save = false;
+        }
+
+        // 9. Update client Engineer's Goggles HUD telemetry snapshot.
         let total_gen: f32 = self
             .grid
             .islands
@@ -896,9 +1302,7 @@ fn power_supply_at(grid: &GridNetwork, pos: BlockPos) -> PowerSupply {
         .unwrap_or(PowerSupply::UNPOWERED)
 }
 
-/// Real Horizon `LevelRef` implementation of [`MiningWorldView`] for Gantry Quarries and Deep Bore
-/// Drills: inspects real loaded blocks, places real `industry_reforged:gantry_frame` blocks, and
-/// breaks real blocks via `LevelRef::destroy_block`.
+/// Real Horizon `LevelRef` implementation of [`MiningWorldView`] for Gantry Quarries and Deep Bore Drills.
 struct HorizonLevelMiningWorld<'a> {
     host: &'a mut dyn ServerHost,
     level: LevelRef,

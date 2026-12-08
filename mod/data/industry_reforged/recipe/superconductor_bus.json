@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SSS"
+  ],
+  "key": {
+    "S": "industry_reforged:superconductor_cable"
+  },
+  "result": {
+    "id": "industry_reforged:superconductor_bus",
+    "count": 4
+  }
+}

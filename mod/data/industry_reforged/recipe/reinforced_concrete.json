@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GSG",
+    "SCS",
+    "GSG"
+  ],
+  "key": {
+    "G": "minecraft:gravel",
+    "S": "industry_reforged:steel_ingot",
+    "C": "minecraft:sand"
+  },
+  "result": {
+    "id": "industry_reforged:reinforced_concrete",
+    "count": 8
+  }
+}

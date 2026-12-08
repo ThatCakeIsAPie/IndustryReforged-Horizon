@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SSS",
+    "BCB",
+    "SFS"
+  ],
+  "key": {
+    "S": "industry_reforged:steel_ingot",
+    "B": "industry_reforged:coal_steam_boiler",
+    "C": "industry_reforged:steel_casing",
+    "F": "industry_reforged:electric_furnace"
+  },
+  "result": {
+    "id": "industry_reforged:coal_liquefaction_unit",
+    "count": 1
+  }
+}

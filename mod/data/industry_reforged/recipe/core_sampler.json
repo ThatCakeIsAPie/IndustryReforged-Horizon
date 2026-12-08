@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " S ",
+    " S ",
+    " I "
+  ],
+  "key": {
+    "S": "industry_reforged:steel_ingot",
+    "I": "minecraft:iron_shovel"
+  },
+  "result": {
+    "id": "industry_reforged:core_sampler",
+    "count": 1
+  }
+}

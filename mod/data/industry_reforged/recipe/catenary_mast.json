@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SA ",
+    "S  ",
+    "S  "
+  ],
+  "key": {
+    "S": "industry_reforged:steel_ingot",
+    "A": "industry_reforged:acsr_cable"
+  },
+  "result": {
+    "id": "industry_reforged:catenary_mast",
+    "count": 6
+  }
+}

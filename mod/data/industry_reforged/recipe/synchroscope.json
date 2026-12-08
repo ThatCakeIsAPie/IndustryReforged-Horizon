@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SGS",
+    "RCR",
+    "SSS"
+  ],
+  "key": {
+    "S": "industry_reforged:steel_ingot",
+    "G": "minecraft:compass",
+    "R": "minecraft:redstone",
+    "C": "industry_reforged:heavy_copper_coil"
+  },
+  "result": {
+    "id": "industry_reforged:synchroscope",
+    "count": 1
+  }
+}

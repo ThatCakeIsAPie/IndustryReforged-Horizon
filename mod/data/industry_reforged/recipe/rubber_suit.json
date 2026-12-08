@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "R R",
+    "RRR",
+    "RRR"
+  ],
+  "key": {
+    "R": "industry_reforged:rubber"
+  },
+  "result": {
+    "id": "industry_reforged:rubber_suit",
+    "count": 1
+  }
+}

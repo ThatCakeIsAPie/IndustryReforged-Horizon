@@ -214,6 +214,11 @@ BLOCKS = [
     ("deep_bore_drill", "Deep Bore Strip Drill", (88, 94, 102), (245, 150, 45), "hazard", "minecraft:iron_block", 5.5),
     ("steel_casing", "Steel Machine Casing", (96, 104, 114), (138, 148, 160), "plate", "minecraft:iron_block", 5.0),
     ("reinforced_concrete", "Reinforced Concrete", (124, 126, 122), (96, 98, 95), "plate", "minecraft:gray_concrete", 8.0),
+    # One-Click Prefab Industrial Multiblocks (3x3x3 and 5x5x5)
+    ("industrial_crusher_3x3", "Industrial Crusher Mill (3x3x3 Prefab)", (86, 94, 106), (235, 185, 45), "hazard", "minecraft:iron_block", 6.5),
+    ("industrial_arc_furnace_3x3", "Industrial Arc Furnace (3x3x3 Prefab)", (72, 78, 90), (145, 200, 255), "furnace", "minecraft:iron_block", 7.0),
+    ("industrial_arc_furnace_5x5", "Mega Arc Furnace (5x5x5 Prefab)", (60, 68, 82), (120, 215, 255), "furnace", "minecraft:iron_block", 8.5),
+    ("aluminum_potline_5x5", "Aluminum Electrolysis Potline (5x5x5 Prefab)", (74, 88, 104), (225, 236, 250), "dc_cell", "minecraft:iron_block", 8.5),
     # V2: HV/EHV, Oil, 4x Leaching, Assemblers, Nuclear, Rail, Defenses, Roboports
     ("hv_pylon", "HV Transmission Pylon (33kV)", (118, 124, 134), (185, 225, 255), "gantry", "minecraft:iron_bars", 4.5),
     ("ehv_pylon", "EHV Lattice Pylon (230kV)", (104, 112, 124), (245, 220, 90), "gantry", "minecraft:iron_bars", 5.5),
@@ -376,8 +381,36 @@ def main() -> None:
             {"template": "minecraft:iron_ingot"},
         )
 
-    # Language file
+    # Language file (including all 5 fluid names)
+    lang[f"fluid.{MOD_ID}.crude_oil"] = "Crude Oil"
+    lang[f"fluid.{MOD_ID}.refined_fuel"] = "Refined Fuel"
+    lang[f"fluid.{MOD_ID}.sulfuric_acid"] = "Sulfuric Acid"
+    lang[f"fluid.{MOD_ID}.rocket_fuel"] = "Refined Rocket Fuel"
     write_json(ASSETS / "lang" / "en_us.json", lang)
+
+    # Horizon 0.2 Fluid tint declarations (tank-only fluids)
+    fluid_tints = {
+        "steam": 0xFFE6ECF2,
+        "crude_oil": 0xFF1D1A18,
+        "refined_fuel": 0xFFE8A425,
+        "sulfuric_acid": 0xFFB8E635,
+        "rocket_fuel": 0xFF55C4FF,
+    }
+    for fname, tint in fluid_tints.items():
+        write_json(DATA / "horizon" / "fluid" / f"{fname}.json", {"tint": tint})
+
+    # Horizon 0.2 Creative Tab listing every block and item in progression order
+    creative_items = [f"{MOD_ID}:{bid}" for bid, *_ in BLOCKS] + [
+        f"{MOD_ID}:{iid}" for iid, *_ in ITEMS
+    ]
+    write_json(
+        DATA / "horizon" / "creative_tab" / f"{MOD_ID}.json",
+        {
+            "title": f"itemGroup.{MOD_ID}",
+            "icon": f"{MOD_ID}:alternator",
+            "items": creative_items,
+        },
+    )
 
     # Mineable pickaxe tag
     write_json(
@@ -385,21 +418,31 @@ def main() -> None:
         {"replace": False, "values": pickaxe_blocks},
     )
 
-    # Core V1 vanilla crafting recipes
+    # Complete Survival Crafting Recipes (V1 + Prefabs + V2 + V3)
     recipes = {
+        # --- V1 Wires, Coils, Casings & Tools ---
         "copper_wire_lv": {
             "type": "minecraft:crafting_shaped",
             "pattern": ["CCC"],
             "key": {"C": "minecraft:copper_ingot"},
             "result": {"id": f"{MOD_ID}:copper_wire_lv", "count": 6},
         },
+        "mv_cable": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["RRR", "CCC", "RRR"],
+            "key": {"R": "minecraft:dried_kelp", "C": f"{MOD_ID}:copper_wire_lv"},
+            "result": {"id": f"{MOD_ID}:mv_cable", "count": 6},
+        },
+        "mv_cable_rubber": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["RRR", "CCC", "RRR"],
+            "key": {"R": f"{MOD_ID}:rubber", "C": f"{MOD_ID}:copper_wire_lv"},
+            "result": {"id": f"{MOD_ID}:mv_cable", "count": 12},
+        },
         "heavy_copper_coil": {
             "type": "minecraft:crafting_shaped",
             "pattern": ["CCC", "CIC", "CCC"],
-            "key": {
-                "C": f"{MOD_ID}:copper_wire_lv",
-                "I": "minecraft:iron_ingot",
-            },
+            "key": {"C": f"{MOD_ID}:copper_wire_lv", "I": "minecraft:iron_ingot"},
             "result": {"id": f"{MOD_ID}:heavy_copper_coil", "count": 2},
         },
         "steel_casing": {
@@ -408,65 +451,26 @@ def main() -> None:
             "key": {"S": f"{MOD_ID}:steel_ingot"},
             "result": {"id": f"{MOD_ID}:steel_casing", "count": 1},
         },
-        "alternator": {
+        "reinforced_concrete": {
             "type": "minecraft:crafting_shaped",
-            "pattern": ["ICI", "CSC", "ICI"],
+            "pattern": ["GSG", "SCS", "GSG"],
             "key": {
-                "I": "minecraft:iron_ingot",
-                "C": f"{MOD_ID}:heavy_copper_coil",
-                "S": "minecraft:redstone_block",
-            },
-            "result": {"id": f"{MOD_ID}:alternator", "count": 1},
-        },
-        "coal_steam_boiler": {
-            "type": "minecraft:crafting_shaped",
-            "pattern": ["III", "IBI", "FFF"],
-            "key": {
-                "I": "minecraft:iron_ingot",
-                "B": "minecraft:bucket",
-                "F": "minecraft:furnace",
-            },
-            "result": {"id": f"{MOD_ID}:coal_steam_boiler", "count": 1},
-        },
-        "breaker_panel": {
-            "type": "minecraft:crafting_shaped",
-            "pattern": ["ILI", "CRC", "III"],
-            "key": {
-                "I": "minecraft:iron_ingot",
-                "L": "minecraft:lever",
-                "C": f"{MOD_ID}:copper_wire_lv",
-                "R": "minecraft:redstone",
-            },
-            "result": {"id": f"{MOD_ID}:breaker_panel", "count": 1},
-        },
-        "transformer_lv_mv": {
-            "type": "minecraft:crafting_shaped",
-            "pattern": ["CSC", "HSH", "CSC"],
-            "key": {
-                "C": f"{MOD_ID}:copper_wire_lv",
-                "H": f"{MOD_ID}:heavy_copper_coil",
+                "G": "minecraft:gravel",
                 "S": f"{MOD_ID}:steel_ingot",
+                "C": "minecraft:sand",
             },
-            "result": {"id": f"{MOD_ID}:transformer_lv_mv", "count": 1},
+            "result": {"id": f"{MOD_ID}:reinforced_concrete", "count": 8},
         },
-        "rectifier": {
+        "carbon_anode": {
             "type": "minecraft:crafting_shaped",
-            "pattern": ["SGS", "CRC", "SSS"],
-            "key": {
-                "S": f"{MOD_ID}:steel_ingot",
-                "G": "minecraft:quartz",
-                "C": f"{MOD_ID}:copper_wire_lv",
-                "R": "minecraft:redstone",
-            },
-            "result": {"id": f"{MOD_ID}:rectifier", "count": 1},
+            "pattern": ["CCC", "CCC"],
+            "key": {"C": f"{MOD_ID}:coal_coke"},
+            "result": {"id": f"{MOD_ID}:carbon_anode", "count": 2},
         },
         "acsr_cable": {
             "type": "minecraft:crafting_shaped",
             "pattern": ["AAA", "SSS", "AAA"],
-            "key": {
-                "A": f"{MOD_ID}:aluminum_ingot",
-                "S": f"{MOD_ID}:steel_ingot",
-            },
+            "key": {"A": f"{MOD_ID}:aluminum_ingot", "S": f"{MOD_ID}:steel_ingot"},
             "result": {"id": f"{MOD_ID}:acsr_cable", "count": 8},
         },
         "engineers_wrench": {
@@ -496,6 +500,262 @@ def main() -> None:
             },
             "result": {"id": f"{MOD_ID}:engineers_goggles", "count": 1},
         },
+        "lubricant": {
+            "type": "minecraft:crafting_shapeless",
+            "ingredients": ["minecraft:slime_ball", "minecraft:coal", "minecraft:glass_bottle"],
+            "result": {"id": f"{MOD_ID}:lubricant", "count": 2},
+        },
+        "carbon_brushes": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": [" C ", " K "],
+            "key": {"C": "minecraft:copper_ingot", "K": f"{MOD_ID}:coal_coke"},
+            "result": {"id": f"{MOD_ID}:carbon_brushes", "count": 4},
+        },
+        "steel_bearing": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": [" S ", "SIS", " S "],
+            "key": {"S": f"{MOD_ID}:steel_ingot", "I": "minecraft:iron_nugget"},
+            "result": {"id": f"{MOD_ID}:steel_bearing", "count": 4},
+        },
+        # --- V1 Electrical Grid Devices ---
+        "coal_steam_boiler": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["III", "IBI", "FFF"],
+            "key": {"I": "minecraft:iron_ingot", "B": "minecraft:bucket", "F": "minecraft:furnace"},
+            "result": {"id": f"{MOD_ID}:coal_steam_boiler", "count": 1},
+        },
+        "alternator": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["ICI", "CSC", "ICI"],
+            "key": {
+                "I": "minecraft:iron_ingot",
+                "C": f"{MOD_ID}:heavy_copper_coil",
+                "S": "minecraft:redstone_block",
+            },
+            "result": {"id": f"{MOD_ID}:alternator", "count": 1},
+        },
+        "breaker_panel": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["ILI", "CRC", "III"],
+            "key": {
+                "I": "minecraft:iron_ingot",
+                "L": "minecraft:lever",
+                "C": f"{MOD_ID}:copper_wire_lv",
+                "R": "minecraft:redstone",
+            },
+            "result": {"id": f"{MOD_ID}:breaker_panel", "count": 1},
+        },
+        "disconnect_switch": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["ILI", "C C", "III"],
+            "key": {
+                "I": "minecraft:iron_ingot",
+                "L": "minecraft:lever",
+                "C": f"{MOD_ID}:copper_wire_lv",
+            },
+            "result": {"id": f"{MOD_ID}:disconnect_switch", "count": 1},
+        },
+        "transformer_lv_mv": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["CSC", "HSH", "CSC"],
+            "key": {
+                "C": f"{MOD_ID}:copper_wire_lv",
+                "H": f"{MOD_ID}:heavy_copper_coil",
+                "S": f"{MOD_ID}:steel_ingot",
+            },
+            "result": {"id": f"{MOD_ID}:transformer_lv_mv", "count": 1},
+        },
+        "rectifier": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["SGS", "CRC", "SSS"],
+            "key": {
+                "S": f"{MOD_ID}:steel_ingot",
+                "G": "minecraft:quartz",
+                "C": f"{MOD_ID}:copper_wire_lv",
+                "R": "minecraft:redstone",
+            },
+            "result": {"id": f"{MOD_ID}:rectifier", "count": 1},
+        },
+        "inverter": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["SRS", "CGC", "SHS"],
+            "key": {
+                "S": f"{MOD_ID}:steel_ingot",
+                "R": "minecraft:redstone",
+                "C": f"{MOD_ID}:copper_wire_lv",
+                "G": "minecraft:quartz",
+                "H": f"{MOD_ID}:heavy_copper_coil",
+            },
+            "result": {"id": f"{MOD_ID}:inverter", "count": 1},
+        },
+        "battery_bank": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["SRS", "CRC", "SIS"],
+            "key": {
+                "S": f"{MOD_ID}:steel_ingot",
+                "R": "minecraft:redstone_block",
+                "C": "minecraft:copper_ingot",
+                "I": "minecraft:iron_block",
+            },
+            "result": {"id": f"{MOD_ID}:battery_bank", "count": 1},
+        },
+        "synchroscope": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["SGS", "RCR", "SSS"],
+            "key": {
+                "S": f"{MOD_ID}:steel_ingot",
+                "G": "minecraft:compass",
+                "R": "minecraft:redstone",
+                "C": f"{MOD_ID}:heavy_copper_coil",
+            },
+            "result": {"id": f"{MOD_ID}:synchroscope", "count": 1},
+        },
+        "motor_controller": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["SRS", "CHC", "SQS"],
+            "key": {
+                "S": f"{MOD_ID}:steel_ingot",
+                "R": "minecraft:repeater",
+                "C": f"{MOD_ID}:copper_wire_lv",
+                "H": f"{MOD_ID}:heavy_copper_coil",
+                "Q": "minecraft:quartz",
+            },
+            "result": {"id": f"{MOD_ID}:motor_controller", "count": 1},
+        },
+        "lightning_arrester": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": [" L ", " C ", " S "],
+            "key": {
+                "L": "minecraft:lightning_rod",
+                "C": "minecraft:copper_ingot",
+                "S": f"{MOD_ID}:steel_ingot",
+            },
+            "result": {"id": f"{MOD_ID}:lightning_arrester", "count": 2},
+        },
+        # --- V1 Metallurgy & Processing Machines ---
+        "coke_oven": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["BBB", "B B", "BFB"],
+            "key": {"B": "minecraft:bricks", "F": "minecraft:furnace"},
+            "result": {"id": f"{MOD_ID}:coke_oven", "count": 1},
+        },
+        "blast_furnace": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["III", "BFB", "III"],
+            "key": {"I": "minecraft:iron_ingot", "B": "minecraft:bricks", "F": "minecraft:blast_furnace"},
+            "result": {"id": f"{MOD_ID}:blast_furnace", "count": 1},
+        },
+        "electric_furnace": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["ICI", "IFI", "IRI"],
+            "key": {
+                "I": "minecraft:iron_ingot",
+                "C": f"{MOD_ID}:heavy_copper_coil",
+                "F": "minecraft:furnace",
+                "R": "minecraft:redstone",
+            },
+            "result": {"id": f"{MOD_ID}:electric_furnace", "count": 1},
+        },
+        "electric_crusher": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["IFI", "PCP", "IRI"],
+            "key": {
+                "I": "minecraft:iron_ingot",
+                "F": "minecraft:flint",
+                "P": "minecraft:piston",
+                "C": f"{MOD_ID}:heavy_copper_coil",
+                "R": "minecraft:redstone",
+            },
+            "result": {"id": f"{MOD_ID}:electric_crusher", "count": 1},
+        },
+        "ore_washer": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["IBI", "SCS", "IRI"],
+            "key": {
+                "I": "minecraft:iron_ingot",
+                "B": "minecraft:bucket",
+                "S": f"{MOD_ID}:steel_ingot",
+                "C": f"{MOD_ID}:heavy_copper_coil",
+                "R": "minecraft:redstone",
+            },
+            "result": {"id": f"{MOD_ID}:ore_washer", "count": 1},
+        },
+        "electric_arc_furnace": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["SKS", "HCH", "SFS"],
+            "key": {
+                "S": f"{MOD_ID}:steel_ingot",
+                "K": f"{MOD_ID}:carbon_anode",
+                "H": f"{MOD_ID}:heavy_copper_coil",
+                "C": f"{MOD_ID}:steel_casing",
+                "F": f"{MOD_ID}:electric_furnace",
+            },
+            "result": {"id": f"{MOD_ID}:electric_arc_furnace", "count": 1},
+        },
+        "hall_heroult_cell": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["SKS", "MCR", "SSS"],
+            "key": {
+                "S": f"{MOD_ID}:steel_ingot",
+                "K": f"{MOD_ID}:carbon_anode",
+                "M": f"{MOD_ID}:mv_cable",
+                "C": f"{MOD_ID}:steel_casing",
+                "R": f"{MOD_ID}:rectifier",
+            },
+            "result": {"id": f"{MOD_ID}:hall_heroult_cell", "count": 1},
+        },
+        # --- V1 Logistics & Dual Mining ---
+        "powered_conveyor": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["KKK", "IRI"],
+            "key": {"K": "minecraft:dried_kelp", "I": "minecraft:iron_ingot", "R": "minecraft:redstone"},
+            "result": {"id": f"{MOD_ID}:powered_conveyor", "count": 6},
+        },
+        "conveyor_motor": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["III", "HCH", "III"],
+            "key": {
+                "I": "minecraft:iron_ingot",
+                "H": f"{MOD_ID}:heavy_copper_coil",
+                "C": f"{MOD_ID}:copper_wire_lv",
+            },
+            "result": {"id": f"{MOD_ID}:conveyor_motor", "count": 1},
+        },
+        "level_sensor": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": [" I ", "RQR", " I "],
+            "key": {"I": "minecraft:iron_ingot", "R": "minecraft:redstone", "Q": "minecraft:comparator"},
+            "result": {"id": f"{MOD_ID}:level_sensor", "count": 2},
+        },
+        "signal_wire": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["RCR"],
+            "key": {"R": "minecraft:redstone", "C": f"{MOD_ID}:copper_wire_lv"},
+            "result": {"id": f"{MOD_ID}:signal_wire", "count": 8},
+        },
+        "filter_robot_arm": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["SS ", " HS", "RCR"],
+            "key": {
+                "S": f"{MOD_ID}:steel_ingot",
+                "H": f"{MOD_ID}:heavy_copper_coil",
+                "R": "minecraft:redstone",
+                "C": "minecraft:hopper",
+            },
+            "result": {"id": f"{MOD_ID}:filter_robot_arm", "count": 1},
+        },
+        "quarry_landmark": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": [" R ", " S ", " S "],
+            "key": {"R": "minecraft:redstone_torch", "S": f"{MOD_ID}:steel_ingot"},
+            "result": {"id": f"{MOD_ID}:quarry_landmark", "count": 4},
+        },
+        "gantry_frame": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["S S", " S ", "S S"],
+            "key": {"S": f"{MOD_ID}:steel_ingot"},
+            "result": {"id": f"{MOD_ID}:gantry_frame", "count": 8},
+        },
         "quarry_controller": {
             "type": "minecraft:crafting_shaped",
             "pattern": ["SMS", "DCD", "SPS"],
@@ -519,6 +779,80 @@ def main() -> None:
             },
             "result": {"id": f"{MOD_ID}:deep_bore_drill", "count": 1},
         },
+        # --- One-Click Prefab Industrial Multiblocks (Bulk Resource Sinks!) ---
+        "industrial_crusher_3x3": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["CCC", "EME", "RRR"],
+            "key": {
+                "C": f"{MOD_ID}:steel_casing",
+                "E": f"{MOD_ID}:electric_crusher",
+                "M": f"{MOD_ID}:motor_controller",
+                "R": f"{MOD_ID}:reinforced_concrete",
+            },
+            "result": {"id": f"{MOD_ID}:industrial_crusher_3x3", "count": 1},
+        },
+        "industrial_arc_furnace_3x3": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["CCC", "AHA", "RRR"],
+            "key": {
+                "C": f"{MOD_ID}:steel_casing",
+                "A": f"{MOD_ID}:electric_arc_furnace",
+                "H": f"{MOD_ID}:heavy_copper_coil",
+                "R": f"{MOD_ID}:reinforced_concrete",
+            },
+            "result": {"id": f"{MOD_ID}:industrial_arc_furnace_3x3", "count": 1},
+        },
+        "industrial_arc_furnace_5x5": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["CCC", "FAF", "RRR"],
+            "key": {
+                "C": f"{MOD_ID}:steel_casing",
+                "F": f"{MOD_ID}:industrial_arc_furnace_3x3",
+                "A": f"{MOD_ID}:transformer_lv_mv",
+                "R": f"{MOD_ID}:reinforced_concrete",
+            },
+            "result": {"id": f"{MOD_ID}:industrial_arc_furnace_5x5", "count": 1},
+        },
+        "aluminum_potline_5x5": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["CCC", "HRH", "AAA"],
+            "key": {
+                "C": f"{MOD_ID}:steel_casing",
+                "H": f"{MOD_ID}:hall_heroult_cell",
+                "R": f"{MOD_ID}:rectifier",
+                "A": f"{MOD_ID}:aluminum_ingot",
+            },
+            "result": {"id": f"{MOD_ID}:aluminum_potline_5x5", "count": 1},
+        },
+        # --- V2 Oil, HV, 4x Leaching, Rail, Defenses, Roboports, Tools ---
+        "hv_pylon": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["A A", " S ", "S S"],
+            "key": {"A": f"{MOD_ID}:acsr_cable", "S": f"{MOD_ID}:steel_ingot"},
+            "result": {"id": f"{MOD_ID}:hv_pylon", "count": 4},
+        },
+        "ehv_pylon": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["AAA", "CSC", "S S"],
+            "key": {
+                "A": f"{MOD_ID}:acsr_cable",
+                "C": f"{MOD_ID}:steel_casing",
+                "S": f"{MOD_ID}:steel_ingot",
+            },
+            "result": {"id": f"{MOD_ID}:ehv_pylon", "count": 2},
+        },
+        "vacuum_item_pipe": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["SGS", "SGS"],
+            "key": {"S": f"{MOD_ID}:steel_ingot", "G": "minecraft:glass"},
+            "result": {"id": f"{MOD_ID}:vacuum_item_pipe", "count": 8},
+        },
+        "core_sampler": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": [" S ", " S ", " I "],
+            "key": {"S": f"{MOD_ID}:steel_ingot", "I": "minecraft:iron_shovel"},
+            "result": {"id": f"{MOD_ID}:core_sampler", "count": 1},
+        },
         "pumpjack": {
             "type": "minecraft:crafting_shaped",
             "pattern": ["SSS", "HCH", "S S"],
@@ -529,6 +863,23 @@ def main() -> None:
             },
             "result": {"id": f"{MOD_ID}:pumpjack", "count": 1},
         },
+        "oil_pipeline": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["SSS", "   ", "SSS"],
+            "key": {"S": f"{MOD_ID}:steel_ingot"},
+            "result": {"id": f"{MOD_ID}:oil_pipeline", "count": 8},
+        },
+        "coal_liquefaction_unit": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["SSS", "BCB", "SFS"],
+            "key": {
+                "S": f"{MOD_ID}:steel_ingot",
+                "B": f"{MOD_ID}:coal_steam_boiler",
+                "C": f"{MOD_ID}:steel_casing",
+                "F": f"{MOD_ID}:electric_furnace",
+            },
+            "result": {"id": f"{MOD_ID}:coal_liquefaction_unit", "count": 1},
+        },
         "distillation_refinery": {
             "type": "minecraft:crafting_shaped",
             "pattern": ["ASA", "SCS", "ASA"],
@@ -538,6 +889,112 @@ def main() -> None:
                 "C": f"{MOD_ID}:steel_casing",
             },
             "result": {"id": f"{MOD_ID}:distillation_refinery", "count": 1},
+        },
+        "chemical_leacher": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["AGA", "WCW", "ASA"],
+            "key": {
+                "A": f"{MOD_ID}:aluminum_ingot",
+                "G": "minecraft:glass",
+                "W": f"{MOD_ID}:ore_washer",
+                "C": f"{MOD_ID}:steel_casing",
+                "S": f"{MOD_ID}:sulfur",
+            },
+            "result": {"id": f"{MOD_ID}:chemical_leacher", "count": 1},
+        },
+        "automated_assembler": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["AFA", "RCR", "ASA"],
+            "key": {
+                "A": f"{MOD_ID}:aluminum_ingot",
+                "F": f"{MOD_ID}:filter_robot_arm",
+                "R": f"{MOD_ID}:rectifier",
+                "C": f"{MOD_ID}:steel_casing",
+                "S": "minecraft:crafting_table",
+            },
+            "result": {"id": f"{MOD_ID}:automated_assembler", "count": 1},
+        },
+        "gas_turbine": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["SAS", "HCH", "SAS"],
+            "key": {
+                "S": f"{MOD_ID}:steel_ingot",
+                "A": f"{MOD_ID}:alternator",
+                "H": f"{MOD_ID}:heavy_copper_coil",
+                "C": f"{MOD_ID}:steel_casing",
+            },
+            "result": {"id": f"{MOD_ID}:gas_turbine", "count": 1},
+        },
+        "nuclear_reactor": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["RRR", "SCS", "RRR"],
+            "key": {
+                "R": f"{MOD_ID}:reinforced_concrete",
+                "S": f"{MOD_ID}:steel_casing",
+                "C": f"{MOD_ID}:coal_steam_boiler",
+            },
+            "result": {"id": f"{MOD_ID}:nuclear_reactor", "count": 1},
+        },
+        "radar_survey_tower": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": [" A ", "ACA", "SRS"],
+            "key": {
+                "A": f"{MOD_ID}:aluminum_ingot",
+                "C": f"{MOD_ID}:electronic_circuit",
+                "S": f"{MOD_ID}:steel_casing",
+                "R": "minecraft:compass",
+            },
+            "result": {"id": f"{MOD_ID}:radar_survey_tower", "count": 1},
+        },
+        "traction_substation": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["ATA", "SCS", "AAA"],
+            "key": {
+                "A": f"{MOD_ID}:acsr_cable",
+                "T": f"{MOD_ID}:transformer_lv_mv",
+                "S": f"{MOD_ID}:steel_ingot",
+                "C": f"{MOD_ID}:steel_casing",
+            },
+            "result": {"id": f"{MOD_ID}:traction_substation", "count": 1},
+        },
+        "catenary_mast": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["SA ", "S  ", "S  "],
+            "key": {"S": f"{MOD_ID}:steel_ingot", "A": f"{MOD_ID}:acsr_cable"},
+            "result": {"id": f"{MOD_ID}:catenary_mast", "count": 6},
+        },
+        "ir_railroad_track": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["S S", "SWS", "S S"],
+            "key": {"S": f"{MOD_ID}:steel_ingot", "W": "minecraft:oak_planks"},
+            "result": {"id": f"{MOD_ID}:ir_railroad_track", "count": 16},
+        },
+        "electrified_fence": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["SCS", "SCS"],
+            "key": {"S": f"{MOD_ID}:steel_ingot", "C": f"{MOD_ID}:copper_wire_lv"},
+            "result": {"id": f"{MOD_ID}:electrified_fence", "count": 8},
+        },
+        "automated_turret": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["SES", "DCD", "SSS"],
+            "key": {
+                "S": f"{MOD_ID}:steel_ingot",
+                "E": f"{MOD_ID}:electronic_circuit",
+                "D": "minecraft:dispenser",
+                "C": f"{MOD_ID}:steel_casing",
+            },
+            "result": {"id": f"{MOD_ID}:automated_turret", "count": 1},
+        },
+        "turret_ammo": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": [" S ", " G ", " C "],
+            "key": {
+                "S": f"{MOD_ID}:steel_ingot",
+                "G": "minecraft:gunpowder",
+                "C": "minecraft:copper_ingot",
+            },
+            "result": {"id": f"{MOD_ID}:turret_ammo", "count": 16},
         },
         "roboport": {
             "type": "minecraft:crafting_shaped",
@@ -550,6 +1007,35 @@ def main() -> None:
             },
             "result": {"id": f"{MOD_ID}:roboport", "count": 1},
         },
+        "charging_pad": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["CCC", "SBS", "RRR"],
+            "key": {
+                "C": f"{MOD_ID}:copper_wire_lv",
+                "S": f"{MOD_ID}:steel_ingot",
+                "B": f"{MOD_ID}:battery_bank",
+                "R": f"{MOD_ID}:rectifier",
+            },
+            "result": {"id": f"{MOD_ID}:charging_pad", "count": 1},
+        },
+        "electric_drill": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": [" SS", "HBS", "C  "],
+            "key": {
+                "S": f"{MOD_ID}:steel_ingot",
+                "H": f"{MOD_ID}:heavy_copper_coil",
+                "B": f"{MOD_ID}:battery_bank",
+                "C": f"{MOD_ID}:electronic_circuit",
+            },
+            "result": {"id": f"{MOD_ID}:electric_drill", "count": 1},
+        },
+        "rubber_suit": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["R R", "RRR", "RRR"],
+            "key": {"R": f"{MOD_ID}:rubber"},
+            "result": {"id": f"{MOD_ID}:rubber_suit", "count": 1},
+        },
+        # --- V3 Space Age & Endgame ---
         "rocket_silo": {
             "type": "minecraft:crafting_shaped",
             "pattern": ["LRL", "CSC", "RRR"],
@@ -560,6 +1046,22 @@ def main() -> None:
                 "S": f"{MOD_ID}:steel_casing",
             },
             "result": {"id": f"{MOD_ID}:rocket_silo", "count": 1},
+        },
+        "earth_landing_pad": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["AAA", "RRR", "SSS"],
+            "key": {
+                "A": f"{MOD_ID}:aluminum_ingot",
+                "R": f"{MOD_ID}:reinforced_concrete",
+                "S": f"{MOD_ID}:steel_ingot",
+            },
+            "result": {"id": f"{MOD_ID}:earth_landing_pad", "count": 1},
+        },
+        "superconductor_bus": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["SSS"],
+            "key": {"S": f"{MOD_ID}:superconductor_cable"},
+            "result": {"id": f"{MOD_ID}:superconductor_bus", "count": 4},
         },
         "fusion_reactor": {
             "type": "minecraft:crafting_shaped",
@@ -572,19 +1074,107 @@ def main() -> None:
             },
             "result": {"id": f"{MOD_ID}:fusion_reactor", "count": 1},
         },
+        "iridium_power_armor": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["I I", "ISI", "TIT"],
+            "key": {
+                "I": f"{MOD_ID}:iridium_ingot",
+                "T": f"{MOD_ID}:titanium_ingot",
+                "S": f"{MOD_ID}:superconductor_cable",
+            },
+            "result": {"id": f"{MOD_ID}:iridium_power_armor", "count": 1},
+        },
+        # --- Vanilla Furnace Smelting Fallbacks for Crushed/Purified/Crystal/Orbital Ores ---
+        "smelt_crushed_iron": {
+            "type": "minecraft:smelting",
+            "ingredient": f"{MOD_ID}:crushed_iron",
+            "result": {"id": "minecraft:iron_ingot"},
+            "experience": 0.7,
+            "cookingtime": 160,
+        },
+        "smelt_purified_iron_dust": {
+            "type": "minecraft:smelting",
+            "ingredient": f"{MOD_ID}:purified_iron_dust",
+            "result": {"id": "minecraft:iron_ingot"},
+            "experience": 0.7,
+            "cookingtime": 120,
+        },
+        "smelt_crystal_iron_clump": {
+            "type": "minecraft:smelting",
+            "ingredient": f"{MOD_ID}:crystal_iron_clump",
+            "result": {"id": "minecraft:iron_ingot"},
+            "experience": 0.7,
+            "cookingtime": 100,
+        },
+        "smelt_crushed_copper": {
+            "type": "minecraft:smelting",
+            "ingredient": f"{MOD_ID}:crushed_copper",
+            "result": {"id": "minecraft:copper_ingot"},
+            "experience": 0.7,
+            "cookingtime": 160,
+        },
+        "smelt_purified_copper_dust": {
+            "type": "minecraft:smelting",
+            "ingredient": f"{MOD_ID}:purified_copper_dust",
+            "result": {"id": "minecraft:copper_ingot"},
+            "experience": 0.7,
+            "cookingtime": 120,
+        },
+        "smelt_crushed_gold": {
+            "type": "minecraft:smelting",
+            "ingredient": f"{MOD_ID}:crushed_gold",
+            "result": {"id": "minecraft:gold_ingot"},
+            "experience": 1.0,
+            "cookingtime": 160,
+        },
+        "smelt_purified_gold_dust": {
+            "type": "minecraft:smelting",
+            "ingredient": f"{MOD_ID}:purified_gold_dust",
+            "result": {"id": "minecraft:gold_ingot"},
+            "experience": 1.0,
+            "cookingtime": 120,
+        },
+        "smelt_iridium_ore": {
+            "type": "minecraft:blasting",
+            "ingredient": f"{MOD_ID}:iridium_ore",
+            "result": {"id": f"{MOD_ID}:iridium_ingot"},
+            "experience": 2.0,
+            "cookingtime": 100,
+        },
+        "smelt_titanium_ore": {
+            "type": "minecraft:blasting",
+            "ingredient": f"{MOD_ID}:titanium_ore",
+            "result": {"id": f"{MOD_ID}:titanium_ingot"},
+            "experience": 1.5,
+            "cookingtime": 100,
+        },
     }
 
+    # Automated integrity verification: every industry_reforged:* ID in recipes must exist!
+    known_ids = {f"{MOD_ID}:{bid}" for bid, *_ in BLOCKS} | {
+        f"{MOD_ID}:{iid}" for iid, *_ in ITEMS
+    }
     for rname, recipe in recipes.items():
+        res_id = recipe["result"]["id"]
+        if res_id.startswith(f"{MOD_ID}:"):
+            assert res_id in known_ids, f"Recipe {rname} references unknown result {res_id}"
+        for k, v in recipe.get("key", {}).items():
+            if isinstance(v, str) and v.startswith(f"{MOD_ID}:"):
+                assert v in known_ids, f"Recipe {rname} key {k} references unknown item {v}"
+        for ing in recipe.get("ingredients", []):
+            if isinstance(ing, str) and ing.startswith(f"{MOD_ID}:"):
+                assert ing in known_ids, f"Recipe {rname} references unknown ingredient {ing}"
         write_json(DATA / "recipe" / f"{rname}.json", recipe)
 
-    # Also emit mod/icon.png (crisp 16x16 industrial hazard/coil badge)
+    # Emit mod/icon.png (crisp industrial coil badge)
     write_png_16x16(
         MOD_DIR / "icon.png",
         make_block_texture((36, 44, 56), (240, 180, 41), "coil"),
     )
 
     print(
-        f"Generated {len(BLOCKS)} blocks, {len(ITEMS)} items, and {len(recipes)} recipes under {MOD_DIR}"
+        f"Generated & validated {len(BLOCKS)} blocks, {len(ITEMS)} items, "
+        f"{len(fluid_tints)} fluids, 1 creative tab, and {len(recipes)} recipes under {MOD_DIR}"
     )
 
 

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CCC",
+    "SBS",
+    "RRR"
+  ],
+  "key": {
+    "C": "industry_reforged:copper_wire_lv",
+    "S": "industry_reforged:steel_ingot",
+    "B": "industry_reforged:battery_bank",
+    "R": "industry_reforged:rectifier"
+  },
+  "result": {
+    "id": "industry_reforged:charging_pad",
+    "count": 1
+  }
+}

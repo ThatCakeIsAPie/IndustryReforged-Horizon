@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "I I",
+    "ISI",
+    "TIT"
+  ],
+  "key": {
+    "I": "industry_reforged:iridium_ingot",
+    "T": "industry_reforged:titanium_ingot",
+    "S": "industry_reforged:superconductor_cable"
+  },
+  "result": {
+    "id": "industry_reforged:iridium_power_armor",
+    "count": 1
+  }
+}

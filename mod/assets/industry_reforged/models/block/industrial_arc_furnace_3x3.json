@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "industry_reforged:block/industrial_arc_furnace_3x3"
+  }
+}

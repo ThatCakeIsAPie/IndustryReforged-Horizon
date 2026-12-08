@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SRS",
+    "CRC",
+    "SIS"
+  ],
+  "key": {
+    "S": "industry_reforged:steel_ingot",
+    "R": "minecraft:redstone_block",
+    "C": "minecraft:copper_ingot",
+    "I": "minecraft:iron_block"
+  },
+  "result": {
+    "id": "industry_reforged:battery_bank",
+    "count": 1
+  }
+}

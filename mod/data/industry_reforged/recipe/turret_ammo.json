@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " S ",
+    " G ",
+    " C "
+  ],
+  "key": {
+    "S": "industry_reforged:steel_ingot",
+    "G": "minecraft:gunpowder",
+    "C": "minecraft:copper_ingot"
+  },
+  "result": {
+    "id": "industry_reforged:turret_ammo",
+    "count": 16
+  }
+}

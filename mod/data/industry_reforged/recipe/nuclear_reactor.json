@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "RRR",
+    "SCS",
+    "RRR"
+  ],
+  "key": {
+    "R": "industry_reforged:reinforced_concrete",
+    "S": "industry_reforged:steel_casing",
+    "C": "industry_reforged:coal_steam_boiler"
+  },
+  "result": {
+    "id": "industry_reforged:nuclear_reactor",
+    "count": 1
+  }
+}

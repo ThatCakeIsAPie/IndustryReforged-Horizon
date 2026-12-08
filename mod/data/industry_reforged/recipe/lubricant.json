@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:slime_ball",
+    "minecraft:coal",
+    "minecraft:glass_bottle"
+  ],
+  "result": {
+    "id": "industry_reforged:lubricant",
+    "count": 2
+  }
+}

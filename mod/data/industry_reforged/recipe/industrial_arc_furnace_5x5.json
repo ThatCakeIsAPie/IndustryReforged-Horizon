@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CCC",
+    "FAF",
+    "RRR"
+  ],
+  "key": {
+    "C": "industry_reforged:steel_casing",
+    "F": "industry_reforged:industrial_arc_furnace_3x3",
+    "A": "industry_reforged:transformer_lv_mv",
+    "R": "industry_reforged:reinforced_concrete"
+  },
+  "result": {
+    "id": "industry_reforged:industrial_arc_furnace_5x5",
+    "count": 1
+  }
+}

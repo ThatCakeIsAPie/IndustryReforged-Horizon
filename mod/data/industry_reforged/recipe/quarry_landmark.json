@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " R ",
+    " S ",
+    " S "
+  ],
+  "key": {
+    "R": "minecraft:redstone_torch",
+    "S": "industry_reforged:steel_ingot"
+  },
+  "result": {
+    "id": "industry_reforged:quarry_landmark",
+    "count": 4
+  }
+}

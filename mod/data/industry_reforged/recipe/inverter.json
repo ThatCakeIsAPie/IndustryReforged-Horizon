@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SRS",
+    "CGC",
+    "SHS"
+  ],
+  "key": {
+    "S": "industry_reforged:steel_ingot",
+    "R": "minecraft:redstone",
+    "C": "industry_reforged:copper_wire_lv",
+    "G": "minecraft:quartz",
+    "H": "industry_reforged:heavy_copper_coil"
+  },
+  "result": {
+    "id": "industry_reforged:inverter",
+    "count": 1
+  }
+}

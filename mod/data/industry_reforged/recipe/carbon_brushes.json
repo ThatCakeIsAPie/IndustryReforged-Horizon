@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " C ",
+    " K "
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "K": "industry_reforged:coal_coke"
+  },
+  "result": {
+    "id": "industry_reforged:carbon_brushes",
+    "count": 4
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SRS",
+    "CHC",
+    "SQS"
+  ],
+  "key": {
+    "S": "industry_reforged:steel_ingot",
+    "R": "minecraft:repeater",
+    "C": "industry_reforged:copper_wire_lv",
+    "H": "industry_reforged:heavy_copper_coil",
+    "Q": "minecraft:quartz"
+  },
+  "result": {
+    "id": "industry_reforged:motor_controller",
+    "count": 1
+  }
+}

@@ -1,7 +1,12 @@
-//! **Industry Reforged** — Horizon `mod_api` v0.2 dual WASM / Native entrypoint (V1 + V2 + V3).
+//! **Industry Reforged** — Horizon `mod_api` v0.2 dual WASM / Native entrypoint (Survival-Ready).
 //!
-//! All simulation math lives in the 10 pure-Rust workspace crates under `crates/`. This crate is
-//! the thin `mod_api` adapter with zero `[[native.mixin]]` patches.
+//! Wires all 10 pure-Rust simulation crates into Horizon with:
+//! - Interactive vanilla-backed machine GUIs (`MOD_MENUS`) & sided `ITEMS`/`FLUIDS`/`ENERGY`
+//! - Level-scoped Save & Reload persistence (`IR_WORLD_STATE` attachment)
+//! - One-click `3x3x3` / `5x5x5` prefab industrial multiblock deployment & teardown
+//! - Live player-facing placement, manual Water Bucket filling, Multimeter/Wrench/Core Sampler
+//! - Real `LevelRef` quarry digging & `TicketController` chunkloading
+//! - Live electrical shock damage, wire fires, and Engineer's Goggles `DrawContext` HUD.
 
 pub mod blocks;
 pub mod client;
@@ -11,13 +16,14 @@ pub mod world;
 use crate::blocks::{CoreSamplerItem, EngineersWrenchItem, IndustrialBlockPart, MultimeterItem};
 use crate::client::draw_goggles_hud;
 use crate::compat::create::register_create_compat;
-use crate::world::{ALL_BLOCKS, runtime};
+use crate::world::sync::populate_key_cache;
+use crate::world::{ALL_BLOCKS, ALL_ITEMS, direction_from_yaw, prefab_definition, runtime};
 use ir_core::{BlockPos, Direction, MOD_ID};
 use ir_oil::ProspectingTier;
 use mod_api::{
-    BlockStepOnEvent, BreakBlockEvent, ClientHost, EntityPlaceEvent, Flow, FluidKey, Hooks,
-    HostSide, InteractionResult, LevelTickPostEvent, ModContainer, ModEnergyBuffer, ModFluidTanks,
-    Registrar, RegistrationContext, RenderGuiPostEvent, RightClickBlockEvent, ServerHost, Text,
+    BreakBlockEvent, ClientHost, EntityPlaceEvent, Flow, FluidKey, Hooks, HostSide,
+    InteractionResult, LevelTickPostEvent, ModContainer, ModEnergyBuffer, ModFluidTanks, Registrar,
+    RegistrationContext, RenderGuiPostEvent, RightClickBlockEvent, ServerHost, Text,
 };
 use std::sync::OnceLock;
 
@@ -30,7 +36,12 @@ pub struct IndustryReforgedMod {
     rocket_fuel_fluid: OnceLock<FluidKey>,
 }
 
-fn sided_machine_container(input_slots: usize, output_slots: usize) -> ModContainer {
+/// Builds a sided `ModContainer` backed by a real interactive Horizon `MOD_MENUS` GUI screen!
+fn interactive_container(
+    input_slots: usize,
+    output_slots: usize,
+    menu_id: &'static str,
+) -> ModContainer {
     let inputs: Vec<usize> = (0..input_slots).collect();
     let outputs: Vec<usize> = (input_slots..input_slots + output_slots).collect();
     let all: Vec<usize> = (0..input_slots + output_slots).collect();
@@ -46,7 +57,7 @@ fn sided_machine_container(input_slots: usize, output_slots: usize) -> ModContai
         ],
         inputs,
         outputs,
-        menu: None,
+        menu: Some(menu_id.to_string()),
     }
 }
 
@@ -76,38 +87,57 @@ fn energy_buffer(capacity: i32, max_insert: i32, max_extract: i32) -> ModEnergyB
 #[mod_api::horizon_mod]
 impl Hooks for IndustryReforgedMod {
     fn register(&self, registrar: &mut dyn Registrar, _cx: &RegistrationContext) {
-        // 1. Register V1/V2/V3 tank fluids.
-        let _ = self.steam_fluid.set(registrar.declare_fluid("steam"));
-        let _ = self.crude_oil_fluid.set(registrar.declare_fluid("crude_oil"));
-        let _ = self
-            .refined_fuel_fluid
-            .set(registrar.declare_fluid("refined_fuel"));
-        let _ = self
-            .sulfuric_acid_fluid
-            .set(registrar.declare_fluid("sulfuric_acid"));
-        let _ = self
-            .rocket_fuel_fluid
-            .set(registrar.declare_fluid("rocket_fuel"));
+        // 1. Register V1/V2/V3 tank fluids and populate the ItemKey/FluidKey lookup cache.
+        let steam = registrar.declare_fluid("steam");
+        let crude_oil = registrar.declare_fluid("crude_oil");
+        let refined_fuel = registrar.declare_fluid("refined_fuel");
+        let sulfuric_acid = registrar.declare_fluid("sulfuric_acid");
+        let rocket_fuel = registrar.declare_fluid("rocket_fuel");
+        let _ = self.steam_fluid.set(steam);
+        let _ = self.crude_oil_fluid.set(crude_oil);
+        let _ = self.refined_fuel_fluid.set(refined_fuel);
+        let _ = self.sulfuric_acid_fluid.set(sulfuric_acid);
+        let _ = self.rocket_fuel_fluid.set(rocket_fuel);
 
-        // 2. Attach BlockParts and sided ITEMS / FLUIDS / ENERGY capabilities to all blocks.
+        populate_key_cache(
+            registrar,
+            ALL_BLOCKS,
+            ALL_ITEMS,
+            &[
+                ("steam", steam),
+                ("crude_oil", crude_oil),
+                ("refined_fuel", refined_fuel),
+                ("sulfuric_acid", sulfuric_acid),
+                ("rocket_fuel", rocket_fuel),
+            ],
+        );
+
+        // 2. Attach BlockParts, interactive MOD_MENUS containers, FLUIDS, and ENERGY to all blocks.
         for &block_path in ALL_BLOCKS {
             let key = registrar.block_key(&format!("{MOD_ID}:{block_path}"));
             registrar.block_part(key, IndustrialBlockPart { block_path });
 
             match block_path {
-                "electric_crusher" | "electric_furnace" | "coke_oven" => {
-                    registrar.block_container(&key, sided_machine_container(2, 2));
+                // 5-slot hopper menu (slots 0..3 inputs, 3..5 outputs) -> instant survival GUI!
+                "electric_crusher"
+                | "electric_furnace"
+                | "coke_oven"
+                | "blast_furnace"
+                | "electric_arc_furnace"
+                | "hall_heroult_cell"
+                | "automated_assembler"
+                | "industrial_crusher_3x3"
+                | "industrial_arc_furnace_3x3"
+                | "industrial_arc_furnace_5x5"
+                | "aluminum_potline_5x5" => {
+                    registrar.block_container(&key, interactive_container(3, 2, "minecraft:hopper"));
                 }
                 "ore_washer" | "chemical_leacher" => {
-                    registrar.block_container(&key, sided_machine_container(2, 2));
+                    registrar.block_container(&key, interactive_container(3, 2, "minecraft:hopper"));
                     registrar.block_fluids(&key, single_tank_fluids(4_000, true, false));
                 }
-                "blast_furnace" | "electric_arc_furnace" | "hall_heroult_cell"
-                | "automated_assembler" => {
-                    registrar.block_container(&key, sided_machine_container(4, 2));
-                }
                 "coal_steam_boiler" | "nuclear_reactor" => {
-                    registrar.block_container(&key, sided_machine_container(2, 0));
+                    registrar.block_container(&key, interactive_container(3, 2, "minecraft:hopper"));
                     let mut tanks = ModFluidTanks::default();
                     tanks.tanks = vec![16_000, 16_000];
                     tanks.faces = [
@@ -129,7 +159,7 @@ impl Hooks for IndustryReforgedMod {
                     registrar.block_fluids(&key, single_tank_fluids(32_000, true, true));
                 }
                 "coal_liquefaction_unit" => {
-                    registrar.block_container(&key, sided_machine_container(4, 0));
+                    registrar.block_container(&key, interactive_container(5, 0, "minecraft:hopper"));
                     let mut tanks = ModFluidTanks::default();
                     tanks.tanks = vec![16_000, 16_000];
                     tanks.faces = [
@@ -145,9 +175,10 @@ impl Hooks for IndustryReforgedMod {
                     registrar.block_fluids(&key, tanks);
                 }
                 "distillation_refinery" => {
-                    registrar.block_container(&key, sided_machine_container(0, 8));
+                    registrar
+                        .block_container(&key, interactive_container(0, 9, "minecraft:generic_3x3"));
                     let mut tanks = ModFluidTanks::default();
-                    tanks.tanks = vec![32_000, 32_000, 32_000]; // crude in, fuel out, acid out
+                    tanks.tanks = vec![32_000, 32_000, 32_000];
                     tanks.faces = [
                         vec![1, 2],
                         vec![0],
@@ -164,17 +195,19 @@ impl Hooks for IndustryReforgedMod {
                     registrar.block_fluids(&key, single_tank_fluids(16_000, true, false));
                 }
                 "rocket_silo" => {
-                    registrar.block_container(&key, sided_machine_container(8, 0));
+                    registrar
+                        .block_container(&key, interactive_container(9, 0, "minecraft:generic_3x3"));
                     registrar.block_fluids(&key, single_tank_fluids(32_000, true, false));
                 }
                 "powered_conveyor" | "vacuum_item_pipe" => {
-                    registrar.block_container(&key, sided_machine_container(2, 2));
+                    registrar.block_container(&key, interactive_container(3, 2, "minecraft:hopper"));
                 }
                 "quarry_controller" | "deep_bore_drill" | "roboport" | "earth_landing_pad" => {
-                    registrar.block_container(&key, sided_machine_container(0, 18));
+                    registrar
+                        .block_container(&key, interactive_container(0, 18, "minecraft:generic_9x2"));
                 }
                 "automated_turret" | "fusion_reactor" => {
-                    registrar.block_container(&key, sided_machine_container(4, 0));
+                    registrar.block_container(&key, interactive_container(5, 0, "minecraft:hopper"));
                 }
                 _ => {}
             }
@@ -197,10 +230,19 @@ impl Hooks for IndustryReforgedMod {
                 | "roboport" | "charging_pad" => {
                     registrar.block_energy(&key, energy_buffer(24_000, 6_000, 0));
                 }
-                "electric_arc_furnace" | "hall_heroult_cell" | "quarry_controller"
-                | "chemical_leacher" | "distillation_refinery" | "coal_liquefaction_unit"
-                | "radar_survey_tower" | "rocket_silo" => {
-                    registrar.block_energy(&key, energy_buffer(120_000, 30_000, 0));
+                "electric_arc_furnace"
+                | "hall_heroult_cell"
+                | "quarry_controller"
+                | "chemical_leacher"
+                | "distillation_refinery"
+                | "coal_liquefaction_unit"
+                | "radar_survey_tower"
+                | "rocket_silo"
+                | "industrial_crusher_3x3"
+                | "industrial_arc_furnace_3x3"
+                | "industrial_arc_furnace_5x5"
+                | "aluminum_potline_5x5" => {
+                    registrar.block_energy(&key, energy_buffer(240_000, 60_000, 0));
                 }
                 _ => {}
             }
@@ -228,11 +270,42 @@ impl Hooks for IndustryReforgedMod {
 
     fn entity_place(&self, host: &mut dyn ServerHost, event: &mut EntityPlaceEvent) -> Flow {
         let block_id = event.state.block().id(host);
-        if let Some(path) = block_id.strip_prefix(&format!("{MOD_ID}:"))
+        let Some(path) = block_id.strip_prefix(&format!("{MOD_ID}:")) else {
+            return Flow::Continue;
+        };
+        let pos = BlockPos::new(event.pos.x, event.pos.y, event.pos.z);
+        let facing = event
+            .placer
+            .and_then(|e| e.rotation(host))
+            .map(|[yaw, _]| direction_from_yaw(yaw))
+            .unwrap_or(Direction::East);
+
+        if prefab_definition(path).is_some()
+            && let Some(level) = host
+                .levels()
+                .list_levels()
+                .into_iter()
+                .find(|l| l.in_place(host))
             && let Ok(mut rt) = runtime().lock()
         {
-            let pos = BlockPos::new(event.pos.x, event.pos.y, event.pos.z);
-            rt.on_block_placed(pos, path, Direction::East);
+            match rt.deploy_prefab_multiblock(host, level, pos, path, facing) {
+                Ok(blocks) => {
+                    let _ = host.messages().broadcast(Text::literal(format!(
+                        "[Industry Reforged] Deployed {path} prefab multiblock ({blocks} blocks)!"
+                    )));
+                }
+                Err(reason) => {
+                    let _ = host
+                        .messages()
+                        .broadcast(Text::literal(format!("[Industry Reforged] {reason}")));
+                    return Flow::Cancel;
+                }
+            }
+            return Flow::Continue;
+        }
+
+        if let Ok(mut rt) = runtime().lock() {
+            rt.on_block_placed(pos, path, facing);
         }
         Flow::Continue
     }
@@ -243,7 +316,16 @@ impl Hooks for IndustryReforgedMod {
             && let Ok(mut rt) = runtime().lock()
         {
             let [x, y, z] = event.pos;
-            rt.on_block_removed(BlockPos::new(x, y, z));
+            let pos = BlockPos::new(x, y, z);
+            if let Some(level) = host
+                .levels()
+                .list_levels()
+                .into_iter()
+                .find(|l| l.in_place(host))
+            {
+                rt.teardown_prefab_multiblock(host, level, pos);
+            }
+            rt.on_block_removed(pos);
         }
         Flow::Continue
     }
@@ -253,13 +335,6 @@ impl Hooks for IndustryReforgedMod {
             && let Ok(mut rt) = runtime().lock()
         {
             rt.tick_level(server, event.level);
-        }
-    }
-
-    fn block_step_on(&self, event: &mut BlockStepOnEvent<'_>) {
-        let [x, y, z] = event.position;
-        if let Ok(mut rt) = runtime().lock() {
-            let _ = rt.check_step_shock(BlockPos::new(x, y, z));
         }
     }
 
@@ -302,6 +377,16 @@ impl Hooks for IndustryReforgedMod {
                 let _ = server
                     .messages()
                     .broadcast(Text::literal(format!("[Core Sampler] {report}")));
+                *event.cancellation_result = InteractionResult::Success;
+                return Flow::Cancel;
+            }
+            if held_id == "minecraft:water_bucket"
+                && let Ok(mut rt) = runtime().lock()
+                && let Some(msg) = rt.try_fill_water_bucket(pos)
+            {
+                let _ = server
+                    .messages()
+                    .broadcast(Text::literal(format!("[Industry Reforged] {msg}")));
                 *event.cancellation_result = InteractionResult::Success;
                 return Flow::Cancel;
             }

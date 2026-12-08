@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " SS",
+    "HBS",
+    "C  "
+  ],
+  "key": {
+    "S": "industry_reforged:steel_ingot",
+    "H": "industry_reforged:heavy_copper_coil",
+    "B": "industry_reforged:battery_bank",
+    "C": "industry_reforged:electronic_circuit"
+  },
+  "result": {
+    "id": "industry_reforged:electric_drill",
+    "count": 1
+  }
+}

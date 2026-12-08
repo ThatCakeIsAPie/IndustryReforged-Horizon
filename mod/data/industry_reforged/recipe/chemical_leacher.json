@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AGA",
+    "WCW",
+    "ASA"
+  ],
+  "key": {
+    "A": "industry_reforged:aluminum_ingot",
+    "G": "minecraft:glass",
+    "W": "industry_reforged:ore_washer",
+    "C": "industry_reforged:steel_casing",
+    "S": "industry_reforged:sulfur"
+  },
+  "result": {
+    "id": "industry_reforged:chemical_leacher",
+    "count": 1
+  }
+}
