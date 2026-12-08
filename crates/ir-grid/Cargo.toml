@@ -1,0 +1,15 @@
+[package]
+name = "ir-grid"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Pure-Rust graph-collapsed O(nodes + edges) AC/DC/60Hz electrical grid solver for Industry Reforged."
+
+[dependencies]
+ir-core = { workspace = true }
+serde = { workspace = true }
+
+[lints]
+workspace = true
