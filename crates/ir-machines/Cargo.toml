@@ -1,0 +1,16 @@
+[package]
+name = "ir-machines"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Pure-Rust V1 metallurgy, ore processing (2x/3x), Hall-Heroult aluminum electrolysis, standalone steam boiler, and prefab multiblocks for Industry Reforged."
+
+[dependencies]
+ir-core = { workspace = true }
+ir-grid = { workspace = true }
+serde = { workspace = true }
+
+[lints]
+workspace = true
