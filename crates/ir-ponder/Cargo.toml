@@ -1,0 +1,16 @@
+[package]
+name = "ir-ponder"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Data-driven Ponder visual tutorial storyboards for Industry Reforged (compatible with Create-Horizon and built-in viewer)."
+
+[dependencies]
+ir-core = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[lints]
+workspace = true

@@ -6,6 +6,7 @@ members = [
     "crates/ir-logistics",
     "crates/ir-machines",
     "crates/ir-mining",
+    "crates/ir-ponder",
 ]
 exclude = ["mod"]
 
@@ -18,6 +19,7 @@ repository = "https://github.com/ThatCakeIsAPie/IndustryReforged-Horizon"
 
 [workspace.dependencies]
 serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 ir-core = { path = "crates/ir-core" }
 ir-grid = { path = "crates/ir-grid" }
 ir-logistics = { path = "crates/ir-logistics" }
