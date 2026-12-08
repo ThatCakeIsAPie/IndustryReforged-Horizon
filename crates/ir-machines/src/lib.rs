@@ -2,10 +2,14 @@
 //! aluminum electrolysis, standalone Coal Steam Boiler, wear/maintenance integration, and
 //! one-click Prefab Industrial Multiblock abstractions for **Industry Reforged**.
 
+pub mod advanced;
 pub mod machine;
 pub mod multiblock;
 pub mod recipes;
 
+pub use advanced::{
+    AssemblerModule, GasTurbineGenerator, NuclearFissionReactor, evaluate_modules,
+};
 pub use machine::{CoalSteamBoiler, MachineRunState, PowerSupply, ProcessingMachine};
 pub use multiblock::{MachineScale, MultiblockPort, PortRole, PrefabMultiblockSpec};
 pub use recipes::{MachineKind, MachineRecipe, v1_recipes};
@@ -251,5 +255,70 @@ mod tests {
         assert_eq!(spec.footprint_positions(BlockPos::ZERO).len(), 125);
         assert!(spec.can_deploy(BlockPos::ZERO, |_| true));
         assert!(!spec.can_deploy(BlockPos::ZERO, |p| p != BlockPos::new(2, 2, 2)));
+    }
+
+    #[test]
+    fn chemical_leacher_yields_4x_ore_and_2x_bayer_alumina() {
+        let cfg = IrConfig::default();
+        let mut queue = MaintenanceQueue::new();
+
+        let mut leacher = ProcessingMachine::new(
+            MachineId(40),
+            BlockPos::ZERO,
+            MachineKind::ChemicalLeacher,
+            MachineScale::Benchtop1x1,
+        );
+        // 3 Purified Iron Dust (from 1 Raw Iron) + Sulfuric Acid -> 4 Crystal Iron Clumps (4x yield!).
+        leacher
+            .input_inv
+            .insert(ItemStack::new(items::purified_iron_dust(), 3));
+        leacher
+            .fluid_tank
+            .insert(&FluidStack::new(fluids::sulfuric_acid(), 1_000));
+        for t in 1..=80 {
+            leacher.tick(t, PowerSupply::ac_nominal(), &cfg, &mut queue);
+        }
+        assert_eq!(leacher.output_inv.count_of(&items::crystal_iron_clump()), 4);
+
+        // Bayer 2x Alumina: 2 Raw Clay Dust -> 4 Alumina Powder (double the Ore Washer yield).
+        leacher
+            .input_inv
+            .insert(ItemStack::new(items::raw_clay_dust(), 2));
+        for t in 81..=160 {
+            leacher.tick(t, PowerSupply::ac_nominal(), &cfg, &mut queue);
+        }
+        assert_eq!(leacher.output_inv.count_of(&items::alumina_powder()), 4);
+    }
+
+    #[test]
+    fn gas_turbine_and_nuclear_reactor_scram_safety() {
+        let mut turbine = GasTurbineGenerator::new(MachineId(50), BlockPos::ZERO);
+        turbine
+            .fuel_tank
+            .insert(&FluidStack::new(fluids::refined_fuel(), 1_000));
+        assert_eq!(turbine.tick(), GasTurbineGenerator::RATED_OUTPUT_W);
+
+        // Nuclear reactor generates 2.4 MW with water coolant, and trips SCRAM safely if coolant runs dry.
+        let mut reactor = NuclearFissionReactor::new(MachineId(51), BlockPos::new(5, 64, 0));
+        reactor
+            .fuel_inv
+            .insert(ItemStack::new(items::uranium_fuel_rod(), 1));
+        reactor
+            .coolant_tank
+            .insert(&FluidStack::new(fluids::water(), 1_200));
+        assert!(reactor.tick() >= 2_300_000.0);
+        assert!(!reactor.scram_tripped);
+
+        // Run without refilling water -> coolant runs dry -> automatic SCRAM trips safely!
+        for _ in 0..80 {
+            reactor.tick();
+        }
+        assert!(reactor.scram_tripped);
+        assert_eq!(reactor.thermal_power_w, 0.0);
+
+        let (spd, pwr, _wear) =
+            evaluate_modules(&[AssemblerModule::Speed, AssemblerModule::Efficiency]);
+        assert!((spd - 1.50).abs() < 1e-5);
+        assert!((pwr - 1.10).abs() < 1e-5);
     }
 }

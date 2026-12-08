@@ -4,6 +4,7 @@
 pub mod conveyor;
 pub mod robot_arm;
 pub mod signals;
+pub mod vacuum_pipe;
 
 pub use conveyor::{
     BeltItem, ConveyorEndMode, ConveyorMotor, ConveyorTickResult, MAX_CONVEYOR_LENGTH,
@@ -11,6 +12,7 @@ pub use conveyor::{
 };
 pub use robot_arm::{FilterRobotArm, ItemFilter};
 pub use signals::{LevelSensor, SensorCondition, SignalBus};
+pub use vacuum_pipe::{PneumaticPacket, VacuumItemPipe};
 
 #[cfg(test)]
 mod tests {
@@ -187,5 +189,20 @@ mod tests {
             belt_b.tick(Some(&mut dest));
         }
         assert_eq!(dest.count_of(&items::steel_ingot()), 8);
+    }
+
+    #[test]
+    fn vacuum_item_pipe_transports_at_4x_speed_and_remains_sealed() {
+        assert!(!VacuumItemPipe::ALLOWS_ROBOT_ARM_EXTRACTION);
+        assert!(!VacuumItemPipe::ALLOWS_LEVEL_SENSOR_INSPECTION);
+
+        let mut pipe = VacuumItemPipe::new(1, BlockPos::ZERO, BlockPos::new(20, 12, 0), 20);
+        assert!(pipe.inject(ItemStack::new(items::raw_iron(), 64)));
+        let mut dest = Inventory::new(2, 64);
+
+        for _ in 0..20 {
+            pipe.tick(1.0, &mut dest);
+        }
+        assert_eq!(dest.count_of(&items::raw_iron()), 64);
     }
 }

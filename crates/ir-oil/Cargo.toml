@@ -1,0 +1,15 @@
+[package]
+name = "ir-oil"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Pure-Rust deterministic subsurface oil reservoir map (Cubic Earth mega-basins), Coal Liquefaction, Pumpjacks, Pipelines, 3-Stream Refinery, and 3-Tier Prospecting."
+
+[dependencies]
+ir-core = { workspace = true }
+serde = { workspace = true }
+
+[lints]
+workspace = true

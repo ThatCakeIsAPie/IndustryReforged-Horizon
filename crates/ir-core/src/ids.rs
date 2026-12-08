@@ -307,12 +307,48 @@ pub mod items {
     pub fn lubricant() -> ItemId { ItemId::ir("lubricant") }
     pub fn carbon_brushes() -> ItemId { ItemId::ir("carbon_brushes") }
     pub fn steel_bearing() -> ItemId { ItemId::ir("steel_bearing") }
+
+    // V2: Oil 3-stream products, 4x leaching, assemblers, defense, tools
+    pub fn rubber() -> ItemId { ItemId::ir("rubber") }
+    pub fn plastic_sheet() -> ItemId { ItemId::ir("plastic_sheet") }
+    pub fn sulfur() -> ItemId { ItemId::ir("sulfur") }
+    pub fn crystal_iron_clump() -> ItemId { ItemId::ir("crystal_iron_clump") }
+    pub fn crystal_copper_clump() -> ItemId { ItemId::ir("crystal_copper_clump") }
+    pub fn crystal_gold_clump() -> ItemId { ItemId::ir("crystal_gold_clump") }
+    pub fn electronic_circuit() -> ItemId { ItemId::ir("electronic_circuit") }
+    pub fn speed_module() -> ItemId { ItemId::ir("speed_module") }
+    pub fn efficiency_module() -> ItemId { ItemId::ir("efficiency_module") }
+    pub fn overclock_module() -> ItemId { ItemId::ir("overclock_module") }
+    pub fn uranium_fuel_rod() -> ItemId { ItemId::ir("uranium_fuel_rod") }
+    pub fn turret_ammo() -> ItemId { ItemId::ir("turret_ammo") }
+    pub fn core_sampler() -> ItemId { ItemId::ir("core_sampler") }
+    pub fn electric_drill() -> ItemId { ItemId::ir("electric_drill") }
+    pub fn electric_chainsaw() -> ItemId { ItemId::ir("electric_chainsaw") }
+    pub fn electric_jetpack() -> ItemId { ItemId::ir("electric_jetpack") }
+    pub fn rubber_suit() -> ItemId { ItemId::ir("rubber_suit") }
+
+    // V3: Space Age, Rockets, Orbital Asteroids, Superconductors, Fusion, Power Armor
+    pub fn low_density_structure() -> ItemId { ItemId::ir("low_density_structure") }
+    pub fn rocket_control_unit() -> ItemId { ItemId::ir("rocket_control_unit") }
+    pub fn orbital_survey_satellite() -> ItemId { ItemId::ir("orbital_survey_satellite") }
+    pub fn iridium_ore() -> ItemId { ItemId::ir("iridium_ore") }
+    pub fn iridium_ingot() -> ItemId { ItemId::ir("iridium_ingot") }
+    pub fn titanium_ore() -> ItemId { ItemId::ir("titanium_ore") }
+    pub fn titanium_ingot() -> ItemId { ItemId::ir("titanium_ingot") }
+    pub fn helium3_canister() -> ItemId { ItemId::ir("helium3_canister") }
+    pub fn superconductor_cable() -> ItemId { ItemId::ir("superconductor_cable") }
+    pub fn iridium_power_armor() -> ItemId { ItemId::ir("iridium_power_armor") }
+    pub fn personal_roboport() -> ItemId { ItemId::ir("personal_roboport") }
 }
 
-/// Canonical V1 fluid identifiers.
+/// Canonical V1, V2, and V3 fluid identifiers.
 pub mod fluids {
     use super::FluidId;
 
     pub fn water() -> FluidId { FluidId::mc("water") }
     pub fn steam() -> FluidId { FluidId::ir("steam") }
+    pub fn crude_oil() -> FluidId { FluidId::ir("crude_oil") }
+    pub fn refined_fuel() -> FluidId { FluidId::ir("refined_fuel") }
+    pub fn sulfuric_acid() -> FluidId { FluidId::ir("sulfuric_acid") }
+    pub fn rocket_fuel() -> FluidId { FluidId::ir("rocket_fuel") }
 }

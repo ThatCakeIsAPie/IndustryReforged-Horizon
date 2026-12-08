@@ -20,6 +20,10 @@ pub enum MachineKind {
     ElectricArcFurnace,
     /// Hall-Heroult DC electrolysis cell: Alumina + Carbon + Rectified DC -> Aluminum Ingots.
     HallHeroultCell,
+    /// Age 3 Tier 3 Chemical Leacher: Sulfuric Acid -> 4x Crystal Clumps & 2x Bayer Alumina.
+    ChemicalLeacher,
+    /// Age 3 Automated Assembler: multi-ingredient crafting with Speed/Efficiency/Overclock Modules.
+    AutomatedAssembler,
 }
 
 impl MachineKind {
@@ -33,11 +37,13 @@ impl MachineKind {
             Self::BlastFurnace => "blast_furnace",
             Self::ElectricArcFurnace => "electric_arc_furnace",
             Self::HallHeroultCell => "hall_heroult_cell",
+            Self::ChemicalLeacher => "chemical_leacher",
+            Self::AutomatedAssembler => "automated_assembler",
         }
     }
 
     pub const fn requires_dc(self) -> bool {
-        matches!(self, Self::HallHeroultCell)
+        matches!(self, Self::HallHeroultCell | Self::AutomatedAssembler)
     }
 
     pub const fn is_electric(self) -> bool {
@@ -52,11 +58,15 @@ impl MachineKind {
             Self::CoalSteamBoiler | Self::CokeOven | Self::BlastFurnace => {
                 ir_core::MaintenancePart::Lubricant
             }
-            Self::ElectricCrusher | Self::OreWasher => ir_core::MaintenancePart::SteelBearing,
+            Self::ElectricCrusher | Self::OreWasher | Self::ChemicalLeacher => {
+                ir_core::MaintenancePart::SteelBearing
+            }
             Self::ElectricFurnace | Self::ElectricArcFurnace => {
                 ir_core::MaintenancePart::CopperCoil
             }
-            Self::HallHeroultCell => ir_core::MaintenancePart::CarbonBrushes,
+            Self::HallHeroultCell | Self::AutomatedAssembler => {
+                ir_core::MaintenancePart::CarbonBrushes
+            }
         }
     }
 
@@ -69,6 +79,8 @@ impl MachineKind {
             Self::ElectricFurnace => 1_500.0,
             Self::ElectricArcFurnace => 24_000.0,
             Self::HallHeroultCell => 9_600.0,
+            Self::ChemicalLeacher => 6_000.0,
+            Self::AutomatedAssembler => 2_400.0,
         }
     }
 }
@@ -340,6 +352,123 @@ pub fn v1_recipes() -> Vec<MachineRecipe> {
             item_outputs: vec![ItemStack::new(items::aluminum_ingot(), 2)],
             duration_ticks: 80,
             wear_per_cycle: 60,
+        },
+        // --- Age 3 Tier 3: Chemical Leacher (3 purified -> 4 crystal clumps = 4x ore; Bayer 2x Alumina) ---
+        MachineRecipe {
+            id: "leach_iron_4x".into(),
+            machine: MachineKind::ChemicalLeacher,
+            item_inputs: vec![ItemStack::new(items::purified_iron_dust(), 3)],
+            fluid_input: Some(FluidStack::new(fluids::sulfuric_acid(), 250)),
+            item_outputs: vec![ItemStack::new(items::crystal_iron_clump(), 4)],
+            duration_ticks: 60,
+            wear_per_cycle: 40,
+        },
+        MachineRecipe {
+            id: "leach_copper_4x".into(),
+            machine: MachineKind::ChemicalLeacher,
+            item_inputs: vec![ItemStack::new(items::purified_copper_dust(), 3)],
+            fluid_input: Some(FluidStack::new(fluids::sulfuric_acid(), 250)),
+            item_outputs: vec![ItemStack::new(items::crystal_copper_clump(), 4)],
+            duration_ticks: 60,
+            wear_per_cycle: 40,
+        },
+        MachineRecipe {
+            id: "leach_gold_4x".into(),
+            machine: MachineKind::ChemicalLeacher,
+            item_inputs: vec![ItemStack::new(items::purified_gold_dust(), 3)],
+            fluid_input: Some(FluidStack::new(fluids::sulfuric_acid(), 250)),
+            item_outputs: vec![ItemStack::new(items::crystal_gold_clump(), 4)],
+            duration_ticks: 60,
+            wear_per_cycle: 40,
+        },
+        MachineRecipe {
+            id: "leach_bayer_alumina_2x".into(),
+            machine: MachineKind::ChemicalLeacher,
+            item_inputs: vec![ItemStack::new(items::raw_clay_dust(), 2)],
+            fluid_input: Some(FluidStack::new(fluids::sulfuric_acid(), 250)),
+            item_outputs: vec![ItemStack::new(items::alumina_powder(), 4)],
+            duration_ticks: 55,
+            wear_per_cycle: 35,
+        },
+        // Smelting Tier 3 Crystal Clumps
+        MachineRecipe {
+            id: "smelt_crystal_iron".into(),
+            machine: MachineKind::ElectricFurnace,
+            item_inputs: vec![ItemStack::new(items::crystal_iron_clump(), 1)],
+            fluid_input: None,
+            item_outputs: vec![ItemStack::new(items::iron_ingot(), 1)],
+            duration_ticks: 20,
+            wear_per_cycle: 15,
+        },
+        MachineRecipe {
+            id: "smelt_crystal_copper".into(),
+            machine: MachineKind::ElectricFurnace,
+            item_inputs: vec![ItemStack::new(items::crystal_copper_clump(), 1)],
+            fluid_input: None,
+            item_outputs: vec![ItemStack::new(items::copper_ingot(), 1)],
+            duration_ticks: 20,
+            wear_per_cycle: 15,
+        },
+        MachineRecipe {
+            id: "smelt_crystal_gold".into(),
+            machine: MachineKind::ElectricFurnace,
+            item_inputs: vec![ItemStack::new(items::crystal_gold_clump(), 1)],
+            fluid_input: None,
+            item_outputs: vec![ItemStack::new(items::gold_ingot(), 1)],
+            duration_ticks: 20,
+            wear_per_cycle: 15,
+        },
+        // --- Age 3 Automated Assembler (Multi-ingredient electronics & rocket components) ---
+        MachineRecipe {
+            id: "assemble_electronic_circuit".into(),
+            machine: MachineKind::AutomatedAssembler,
+            item_inputs: vec![
+                ItemStack::new(items::plastic_sheet(), 1),
+                ItemStack::new(items::copper_ingot(), 2),
+                ItemStack::new(items::gold_ingot(), 1),
+            ],
+            fluid_input: None,
+            item_outputs: vec![ItemStack::new(items::electronic_circuit(), 2)],
+            duration_ticks: 40,
+            wear_per_cycle: 20,
+        },
+        MachineRecipe {
+            id: "assemble_low_density_structure".into(),
+            machine: MachineKind::AutomatedAssembler,
+            item_inputs: vec![
+                ItemStack::new(items::aluminum_ingot(), 4),
+                ItemStack::new(items::steel_ingot(), 2),
+                ItemStack::new(items::plastic_sheet(), 2),
+            ],
+            fluid_input: None,
+            item_outputs: vec![ItemStack::new(items::low_density_structure(), 1)],
+            duration_ticks: 80,
+            wear_per_cycle: 30,
+        },
+        MachineRecipe {
+            id: "assemble_rocket_control_unit".into(),
+            machine: MachineKind::AutomatedAssembler,
+            item_inputs: vec![
+                ItemStack::new(items::electronic_circuit(), 4),
+                ItemStack::new(items::aluminum_ingot(), 2),
+            ],
+            fluid_input: None,
+            item_outputs: vec![ItemStack::new(items::rocket_control_unit(), 1)],
+            duration_ticks: 80,
+            wear_per_cycle: 30,
+        },
+        MachineRecipe {
+            id: "assemble_superconductor_cable".into(),
+            machine: MachineKind::AutomatedAssembler,
+            item_inputs: vec![
+                ItemStack::new(items::iridium_ingot(), 2),
+                ItemStack::new(items::titanium_ingot(), 2),
+                ItemStack::new(items::acsr_cable(), 4),
+            ],
+            fluid_input: None,
+            item_outputs: vec![ItemStack::new(items::superconductor_cable(), 4)],
+            duration_ticks: 100,
+            wear_per_cycle: 35,
         },
     ]
 }
