@@ -5,6 +5,7 @@ members = [
     "crates/ir-grid",
     "crates/ir-logistics",
     "crates/ir-machines",
+    "crates/ir-mining",
 ]
 exclude = ["mod"]
 
@@ -19,6 +20,7 @@ repository = "https://github.com/ThatCakeIsAPie/IndustryReforged-Horizon"
 serde = { version = "1", features = ["derive"] }
 ir-core = { path = "crates/ir-core" }
 ir-grid = { path = "crates/ir-grid" }
+ir-logistics = { path = "crates/ir-logistics" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

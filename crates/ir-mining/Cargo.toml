@@ -1,0 +1,16 @@
+[package]
+name = "ir-mining"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Pure-Rust Mechanical Gantry Drill Quarry planner and compact 3x3x3 Deep Bore / Strip Drill state machines for Industry Reforged."
+
+[dependencies]
+ir-core = { workspace = true }
+ir-logistics = { workspace = true }
+serde = { workspace = true }
+
+[lints]
+workspace = true
