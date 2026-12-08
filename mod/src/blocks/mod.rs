@@ -1,10 +1,9 @@
-//! `BlockPart` and `ItemPart` registrations connecting Horizon blocks/items to `WorldRuntime`.
+//! `BlockPart` and `ItemPart` registrations for Industry Reforged blocks & tools.
 
 use crate::world::runtime;
 use ir_core::BlockPos;
-use mod_api::{
-    BlockPart, HostSide, InteractionResult, ItemPart, Text, UseItemEvent,
-};
+use ir_oil::ProspectingTier;
+use mod_api::{BlockPart, HostSide, InteractionResult, ItemPart, Text, UseItemEvent};
 
 /// Shared `BlockPart` attached to all Industry Reforged industrial blocks.
 pub struct IndustrialBlockPart {
@@ -30,7 +29,8 @@ impl ItemPart for MultimeterItem {
             let islands = rt.grid.islands.len();
             let pending_maint = rt.maintenance_queue.len();
             let _ = server.messages().broadcast(Text::literal(format!(
-                "[Multimeter] Active grid islands: {islands} | Pending maintenance: {pending_maint}"
+                "[Multimeter] Active grid islands: {islands} | Quarries: {} | Pending maintenance: {pending_maint}",
+                rt.quarries.len() + rt.strip_drills.len()
             )));
             return Some(InteractionResult::Success);
         }
@@ -38,7 +38,7 @@ impl ItemPart for MultimeterItem {
     }
 }
 
-/// `ItemPart` for the **Engineer's Wrench** (rotates, configures, and services worn machines).
+/// `ItemPart` for the **Engineer's Wrench** (rotates, resets breakers, and services worn machines).
 pub struct EngineersWrenchItem;
 
 #[mod_api::horizon_part]
@@ -70,6 +70,29 @@ impl ItemPart for EngineersWrenchItem {
             let _ = server
                 .messages()
                 .broadcast(Text::literal(format!("[Engineer's Wrench] {summary}")));
+        }
+        None
+    }
+}
+
+/// `ItemPart` for the Age 3 **Handheld Core Sampler** (probes local subsurface oil reservoirs).
+pub struct CoreSamplerItem;
+
+#[mod_api::horizon_part]
+impl ItemPart for CoreSamplerItem {
+    fn use_item(
+        &self,
+        host: HostSide<'_>,
+        _event: &mut UseItemEvent<'_>,
+    ) -> Option<InteractionResult> {
+        if let HostSide::Server(server) = host
+            && let Ok(rt) = runtime().lock()
+        {
+            let report = rt.sample_oil_at(BlockPos::ZERO, ProspectingTier::HandheldCoreSampler);
+            let _ = server
+                .messages()
+                .broadcast(Text::literal(format!("[Core Sampler] {report}")));
+            return Some(InteractionResult::Success);
         }
         None
     }

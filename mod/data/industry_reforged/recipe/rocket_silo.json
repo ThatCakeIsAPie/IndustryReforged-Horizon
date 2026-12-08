@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "LRL",
+    "CSC",
+    "RRR"
+  ],
+  "key": {
+    "L": "industry_reforged:low_density_structure",
+    "R": "industry_reforged:rocket_control_unit",
+    "C": "industry_reforged:reinforced_concrete",
+    "S": "industry_reforged:steel_casing"
+  },
+  "result": {
+    "id": "industry_reforged:rocket_silo",
+    "count": 1
+  }
+}

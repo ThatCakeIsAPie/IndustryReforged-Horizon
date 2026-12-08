@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SSS",
+    "HCH",
+    "S S"
+  ],
+  "key": {
+    "S": "industry_reforged:steel_ingot",
+    "H": "industry_reforged:heavy_copper_coil",
+    "C": "industry_reforged:steel_casing"
+  },
+  "result": {
+    "id": "industry_reforged:pumpjack",
+    "count": 1
+  }
+}

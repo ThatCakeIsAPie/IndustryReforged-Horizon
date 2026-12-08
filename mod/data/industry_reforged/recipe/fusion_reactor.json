@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ITI",
+    "SHS",
+    "ITI"
+  ],
+  "key": {
+    "I": "industry_reforged:iridium_ingot",
+    "T": "industry_reforged:titanium_ingot",
+    "S": "industry_reforged:superconductor_cable",
+    "H": "industry_reforged:helium3_canister"
+  },
+  "result": {
+    "id": "industry_reforged:fusion_reactor",
+    "count": 1
+  }
+}

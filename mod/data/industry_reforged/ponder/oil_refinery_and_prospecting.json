@@ -1,0 +1,109 @@
+{
+  "id": "oil_refinery_and_prospecting",
+  "title": "Subsurface Oil & 3-Stream Refinery",
+  "summary": "Prospect oil basins (or run Coal Liquefaction) and distill Crude Oil into Rubber/Plastic, Refined Fuel, and Sulfuric Acid.",
+  "triggers": [
+    "industry_reforged:pumpjack",
+    "industry_reforged:distillation_refinery",
+    "industry_reforged:coal_liquefaction_unit",
+    "industry_reforged:core_sampler"
+  ],
+  "scene_size": [
+    9,
+    5,
+    5
+  ],
+  "shows_failure_mode": false,
+  "steps": [
+    {
+      "tick_offset": 0,
+      "duration_ticks": 65,
+      "caption": "Sample the ground with a Core Sampler or Radar Survey Tower to find oil pockets—or convert bulk Coal + Steam via Coal Liquefaction.",
+      "tone": "Info",
+      "place_blocks": [
+        [
+          {
+            "x": 1,
+            "y": 1,
+            "z": 2
+          },
+          "industry_reforged:pumpjack"
+        ],
+        [
+          {
+            "x": 2,
+            "y": 1,
+            "z": 2
+          },
+          "industry_reforged:oil_pipeline"
+        ],
+        [
+          {
+            "x": 3,
+            "y": 1,
+            "z": 2
+          },
+          "industry_reforged:oil_pipeline"
+        ]
+      ],
+      "highlights": [
+        {
+          "from": {
+            "x": 1,
+            "y": 1,
+            "z": 2
+          },
+          "to": {
+            "x": 3,
+            "y": 1,
+            "z": 2
+          },
+          "tone": "Safe",
+          "label": "Crude Oil -> Pressurized Pipeline"
+        }
+      ],
+      "effect_cue": null
+    },
+    {
+      "tick_offset": 65,
+      "duration_ticks": 70,
+      "caption": "The Distillation Refinery splits Crude Oil into 3 clean streams: Rubber/Plastic, Refined Fuel, and Sulfuric Acid (for 4x Leaching!).",
+      "tone": "Safe",
+      "place_blocks": [
+        [
+          {
+            "x": 4,
+            "y": 1,
+            "z": 2
+          },
+          "industry_reforged:distillation_refinery"
+        ],
+        [
+          {
+            "x": 6,
+            "y": 1,
+            "z": 2
+          },
+          "industry_reforged:chemical_leacher"
+        ]
+      ],
+      "highlights": [
+        {
+          "from": {
+            "x": 4,
+            "y": 1,
+            "z": 2
+          },
+          "to": {
+            "x": 6,
+            "y": 1,
+            "z": 2
+          },
+          "tone": "Safe",
+          "label": "3 Clean Streams • 4x Ore Leaching"
+        }
+      ],
+      "effect_cue": null
+    }
+  ]
+}

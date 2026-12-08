@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ASA",
+    "SCS",
+    "ASA"
+  ],
+  "key": {
+    "A": "industry_reforged:aluminum_ingot",
+    "S": "industry_reforged:steel_ingot",
+    "C": "industry_reforged:steel_casing"
+  },
+  "result": {
+    "id": "industry_reforged:distillation_refinery",
+    "count": 1
+  }
+}

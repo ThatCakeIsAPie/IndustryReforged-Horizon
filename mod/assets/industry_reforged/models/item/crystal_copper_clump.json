@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "industry_reforged:item/crystal_copper_clump"
+  }
+}

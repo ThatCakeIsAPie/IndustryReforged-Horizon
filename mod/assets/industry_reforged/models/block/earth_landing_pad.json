@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "industry_reforged:block/earth_landing_pad"
+  }
+}

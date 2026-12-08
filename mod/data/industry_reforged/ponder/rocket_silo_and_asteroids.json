@@ -1,0 +1,59 @@
+{
+  "id": "rocket_silo_and_asteroids",
+  "title": "Rocket Silos & Orbital Asteroid Mining",
+  "summary": "Assemble a rocket with Low-Density Structures, Rocket Control Units, and Rocket Fuel to dock onto orbital asteroids for Iridium, Titanium, and Helium-3.",
+  "triggers": [
+    "industry_reforged:rocket_silo",
+    "industry_reforged:earth_landing_pad",
+    "industry_reforged:fusion_reactor"
+  ],
+  "scene_size": [
+    9,
+    7,
+    9
+  ],
+  "shows_failure_mode": false,
+  "steps": [
+    {
+      "tick_offset": 0,
+      "duration_ticks": 75,
+      "caption": "Feed Low-Density Structures, Rocket Control Units, and Rocket Fuel into the Rocket Silo, then launch into the Orbital Asteroid Dimension!",
+      "tone": "Info",
+      "place_blocks": [
+        [
+          {
+            "x": 4,
+            "y": 1,
+            "z": 4
+          },
+          "industry_reforged:rocket_silo"
+        ],
+        [
+          {
+            "x": 1,
+            "y": 1,
+            "z": 4
+          },
+          "industry_reforged:earth_landing_pad"
+        ]
+      ],
+      "highlights": [
+        {
+          "from": {
+            "x": 4,
+            "y": 1,
+            "z": 4
+          },
+          "to": {
+            "x": 4,
+            "y": 6,
+            "z": 4
+          },
+          "tone": "Safe",
+          "label": "Orbital Flight -> Iridium, Titanium & He-3"
+        }
+      ],
+      "effect_cue": "rocket_launch"
+    }
+  ]
+}

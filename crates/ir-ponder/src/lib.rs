@@ -432,6 +432,183 @@ fn gantry_quarry_setup() -> PonderStoryboard {
     }
 }
 
+/// Returns all 10 Ponder storyboards across V1 (6 core), V2 (Oil, Rail, Roboports), and V3 (Space).
+pub fn all_storyboards() -> Vec<PonderStoryboard> {
+    let mut boards = v1_storyboards();
+    boards.extend([
+        oil_refinery_and_prospecting(),
+        electrified_rail_and_regen(),
+        roboports_and_maintenance(),
+        rocket_silo_and_asteroids(),
+    ]);
+    boards
+}
+
+fn oil_refinery_and_prospecting() -> PonderStoryboard {
+    PonderStoryboard {
+        id: "oil_refinery_and_prospecting".into(),
+        title: "Subsurface Oil & 3-Stream Refinery".into(),
+        summary: "Prospect oil basins (or run Coal Liquefaction) and distill Crude Oil into Rubber/Plastic, Refined Fuel, and Sulfuric Acid."
+            .into(),
+        triggers: vec![
+            ItemId::ir("pumpjack"),
+            ItemId::ir("distillation_refinery"),
+            ItemId::ir("coal_liquefaction_unit"),
+            ItemId::ir("core_sampler"),
+        ],
+        scene_size: (9, 5, 5),
+        shows_failure_mode: false,
+        steps: vec![
+            PonderStep {
+                tick_offset: 0,
+                duration_ticks: 65,
+                caption: "Sample the ground with a Core Sampler or Radar Survey Tower to find oil pockets—or convert bulk Coal + Steam via Coal Liquefaction."
+                    .into(),
+                tone: CalloutTone::Info,
+                place_blocks: vec![
+                    (BlockPos::new(1, 1, 2), BlockId::ir("pumpjack")),
+                    (BlockPos::new(2, 1, 2), BlockId::ir("oil_pipeline")),
+                    (BlockPos::new(3, 1, 2), BlockId::ir("oil_pipeline")),
+                ],
+                highlights: vec![SceneHighlight {
+                    from: BlockPos::new(1, 1, 2),
+                    to: BlockPos::new(3, 1, 2),
+                    tone: CalloutTone::Safe,
+                    label: "Crude Oil -> Pressurized Pipeline".into(),
+                }],
+                effect_cue: None,
+            },
+            PonderStep {
+                tick_offset: 65,
+                duration_ticks: 70,
+                caption: "The Distillation Refinery splits Crude Oil into 3 clean streams: Rubber/Plastic, Refined Fuel, and Sulfuric Acid (for 4x Leaching!)."
+                    .into(),
+                tone: CalloutTone::Safe,
+                place_blocks: vec![
+                    (BlockPos::new(4, 1, 2), BlockId::ir("distillation_refinery")),
+                    (BlockPos::new(6, 1, 2), BlockId::ir("chemical_leacher")),
+                ],
+                highlights: vec![SceneHighlight {
+                    from: BlockPos::new(4, 1, 2),
+                    to: BlockPos::new(6, 1, 2),
+                    tone: CalloutTone::Safe,
+                    label: "3 Clean Streams • 4x Ore Leaching".into(),
+                }],
+                effect_cue: None,
+            },
+        ],
+    }
+}
+
+fn electrified_rail_and_regen() -> PonderStoryboard {
+    PonderStoryboard {
+        id: "electrified_rail_and_regen".into(),
+        title: "Electrified Rail & Regen Braking".into(),
+        summary: "Wire HV power into Traction Substations and Overhead Catenary Masts to run electric freight trains with downhill regenerative braking."
+            .into(),
+        triggers: vec![
+            ItemId::ir("traction_substation"),
+            ItemId::ir("catenary_mast"),
+            ItemId::ir("ir_railroad_track"),
+        ],
+        scene_size: (9, 5, 5),
+        shows_failure_mode: false,
+        steps: vec![
+            PonderStep {
+                tick_offset: 0,
+                duration_ticks: 70,
+                caption: "Connect a Trackside Traction Substation to your 33 kV HV line and place Catenary Masts along IR or Create-Horizon tracks."
+                    .into(),
+                tone: CalloutTone::Info,
+                place_blocks: vec![
+                    (BlockPos::new(1, 1, 1), BlockId::ir("traction_substation")),
+                    (BlockPos::new(2, 1, 2), BlockId::ir("catenary_mast")),
+                    (BlockPos::new(6, 1, 2), BlockId::ir("catenary_mast")),
+                ],
+                highlights: vec![SceneHighlight {
+                    from: BlockPos::new(2, 1, 2),
+                    to: BlockPos::new(6, 3, 2),
+                    tone: CalloutTone::Safe,
+                    label: "Overhead Catenary • Downhill Regen".into(),
+                }],
+                effect_cue: None,
+            },
+        ],
+    }
+}
+
+fn roboports_and_maintenance() -> PonderStoryboard {
+    PonderStoryboard {
+        id: "roboports_and_maintenance".into(),
+        title: "Roboports & Machine Maintenance".into(),
+        summary: "Service worn machines manually with an Engineer's Wrench, with MineColonies colonists, or automatically via Roboport repair drones."
+            .into(),
+        triggers: vec![
+            ItemId::ir("roboport"),
+            ItemId::ir("engineers_wrench"),
+            ItemId::ir("charging_pad"),
+        ],
+        scene_size: (7, 4, 5),
+        shows_failure_mode: false,
+        steps: vec![
+            PonderStep {
+                tick_offset: 0,
+                duration_ticks: 70,
+                caption: "Stock a Roboport with Lubricant, Carbon Brushes, and Bearings: repair drones automatically service worn machines before they pause."
+                    .into(),
+                tone: CalloutTone::Safe,
+                place_blocks: vec![
+                    (BlockPos::new(1, 1, 2), BlockId::ir("roboport")),
+                    (BlockPos::new(4, 1, 2), BlockId::ir("electric_crusher")),
+                ],
+                highlights: vec![SceneHighlight {
+                    from: BlockPos::new(1, 1, 2),
+                    to: BlockPos::new(4, 1, 2),
+                    tone: CalloutTone::Safe,
+                    label: "Shared MaintenanceQueue Dispatch".into(),
+                }],
+                effect_cue: None,
+            },
+        ],
+    }
+}
+
+fn rocket_silo_and_asteroids() -> PonderStoryboard {
+    PonderStoryboard {
+        id: "rocket_silo_and_asteroids".into(),
+        title: "Rocket Silos & Orbital Asteroid Mining".into(),
+        summary: "Assemble a rocket with Low-Density Structures, Rocket Control Units, and Rocket Fuel to dock onto orbital asteroids for Iridium, Titanium, and Helium-3."
+            .into(),
+        triggers: vec![
+            ItemId::ir("rocket_silo"),
+            ItemId::ir("earth_landing_pad"),
+            ItemId::ir("fusion_reactor"),
+        ],
+        scene_size: (9, 7, 9),
+        shows_failure_mode: false,
+        steps: vec![
+            PonderStep {
+                tick_offset: 0,
+                duration_ticks: 75,
+                caption: "Feed Low-Density Structures, Rocket Control Units, and Rocket Fuel into the Rocket Silo, then launch into the Orbital Asteroid Dimension!"
+                    .into(),
+                tone: CalloutTone::Info,
+                place_blocks: vec![
+                    (BlockPos::new(4, 1, 4), BlockId::ir("rocket_silo")),
+                    (BlockPos::new(1, 1, 4), BlockId::ir("earth_landing_pad")),
+                ],
+                highlights: vec![SceneHighlight {
+                    from: BlockPos::new(4, 1, 4),
+                    to: BlockPos::new(4, 6, 4),
+                    tone: CalloutTone::Safe,
+                    label: "Orbital Flight -> Iridium, Titanium & He-3".into(),
+                }],
+                effect_cue: Some("rocket_launch".into()),
+            },
+        ],
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -439,8 +616,11 @@ mod tests {
 
     #[test]
     fn all_six_v1_storyboards_are_valid_and_roundtrip_json() {
-        let boards = v1_storyboards();
-        assert_eq!(boards.len(), 6);
+        let v1 = v1_storyboards();
+        assert_eq!(v1.len(), 6);
+
+        let boards = all_storyboards();
+        assert_eq!(boards.len(), 10);
 
         let mut ids = HashSet::new();
         for board in &boards {
@@ -468,7 +648,7 @@ mod tests {
         }
 
         // At least 4 storyboards explicitly demonstrate honest failure modes.
-        let failure_demos = boards.iter().filter(|b| b.shows_failure_mode).count();
+        let failure_demos = v1.iter().filter(|b| b.shows_failure_mode).count();
         assert!(failure_demos >= 4);
     }
 }

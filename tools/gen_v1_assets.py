@@ -214,6 +214,31 @@ BLOCKS = [
     ("deep_bore_drill", "Deep Bore Strip Drill", (88, 94, 102), (245, 150, 45), "hazard", "minecraft:iron_block", 5.5),
     ("steel_casing", "Steel Machine Casing", (96, 104, 114), (138, 148, 160), "plate", "minecraft:iron_block", 5.0),
     ("reinforced_concrete", "Reinforced Concrete", (124, 126, 122), (96, 98, 95), "plate", "minecraft:gray_concrete", 8.0),
+    # V2: HV/EHV, Oil, 4x Leaching, Assemblers, Nuclear, Rail, Defenses, Roboports
+    ("hv_pylon", "HV Transmission Pylon (33kV)", (118, 124, 134), (185, 225, 255), "gantry", "minecraft:iron_bars", 4.5),
+    ("ehv_pylon", "EHV Lattice Pylon (230kV)", (104, 112, 124), (245, 220, 90), "gantry", "minecraft:iron_bars", 5.5),
+    ("vacuum_item_pipe", "Vacuum Pneumatic Pipe", (90, 106, 118), (150, 225, 240), "wire", "minecraft:copper_block", 2.5),
+    ("pumpjack", "Oil Pumpjack", (72, 74, 78), (225, 165, 35), "hazard", "minecraft:iron_block", 5.0),
+    ("oil_pipeline", "Pressurized Oil Pipeline", (54, 56, 60), (215, 145, 35), "wire", "minecraft:iron_block", 3.0),
+    ("coal_liquefaction_unit", "Coal Liquefaction Unit", (74, 68, 66), (195, 120, 40), "furnace", "minecraft:iron_block", 5.0),
+    ("distillation_refinery", "3-Stream Distillation Refinery", (92, 98, 108), (235, 185, 45), "dc_cell", "minecraft:iron_block", 5.5),
+    ("radar_survey_tower", "Radar Survey Tower", (108, 116, 126), (80, 235, 145), "coil", "minecraft:iron_block", 4.5),
+    ("chemical_leacher", "Chemical Leacher (4x)", (92, 104, 96), (175, 235, 65), "dc_cell", "minecraft:iron_block", 5.0),
+    ("automated_assembler", "Automated Assembler", (82, 98, 116), (95, 210, 245), "breaker", "minecraft:iron_block", 4.5),
+    ("gas_turbine", "Gas Turbine Generator", (94, 100, 110), (245, 135, 40), "coil", "minecraft:iron_block", 5.5),
+    ("nuclear_reactor", "Nuclear Fission Reactor", (86, 94, 88), (110, 245, 95), "hazard", "minecraft:iron_block", 7.5),
+    ("traction_substation", "Rail Traction Substation", (90, 96, 108), (245, 175, 45), "coil", "minecraft:iron_block", 5.0),
+    ("catenary_mast", "Overhead Catenary Mast", (108, 114, 122), (225, 130, 55), "gantry", "minecraft:iron_bars", 3.5),
+    ("ir_railroad_track", "Electrified Railroad Track", (76, 72, 68), (168, 174, 182), "conveyor", "minecraft:rail", 2.0),
+    ("electrified_fence", "Electrified Perimeter Fence", (98, 104, 112), (255, 215, 55), "gantry", "minecraft:iron_bars", 4.0),
+    ("automated_turret", "Automated Defense Turret", (78, 84, 92), (235, 70, 60), "hazard", "minecraft:iron_block", 5.0),
+    ("roboport", "Industrial Roboport", (88, 96, 112), (90, 225, 245), "breaker", "minecraft:iron_block", 5.0),
+    ("charging_pad", "Electric Tool Charging Pad", (74, 82, 92), (75, 235, 140), "plate", "minecraft:iron_block", 3.5),
+    # V3: Space Age & Endgame
+    ("rocket_silo", "Multiblock Rocket Silo", (102, 108, 118), (245, 95, 45), "hazard", "minecraft:iron_block", 8.0),
+    ("earth_landing_pad", "Orbital Earth Landing Pad", (96, 100, 108), (245, 200, 50), "plate", "minecraft:iron_block", 6.0),
+    ("fusion_reactor", "Helium-3 Fusion Reactor", (78, 86, 112), (145, 225, 255), "dc_cell", "minecraft:iron_block", 9.0),
+    ("superconductor_bus", "Cryo Superconductor Bus", (68, 84, 114), (115, 245, 255), "wire", "minecraft:iron_block", 5.0),
 ]
 
 # (id, display_name, primary_rgb, secondary_rgb, shape)
@@ -239,6 +264,36 @@ ITEMS = [
     ("lubricant", "Industrial Lubricant", (215, 180, 55), (245, 220, 110), "part"),
     ("carbon_brushes", "Carbon Motor Brushes", (52, 54, 60), (218, 128, 65), "part"),
     ("steel_bearing", "Steel Bearing", (150, 158, 168), (215, 222, 232), "part"),
+    # V2 items
+    ("rubber", "Industrial Rubber", (58, 60, 64), (92, 96, 102), "ingot"),
+    ("plastic_sheet", "Plastic Sheet", (232, 236, 240), (195, 210, 225), "ingot"),
+    ("sulfur", "Refined Sulfur", (235, 215, 65), (255, 242, 130), "dust"),
+    ("crystal_iron_clump", "Crystal Iron Clump", (215, 225, 235), (175, 195, 220), "dust"),
+    ("crystal_copper_clump", "Crystal Copper Clump", (235, 145, 85), (115, 225, 185), "dust"),
+    ("crystal_gold_clump", "Crystal Gold Clump", (255, 220, 70), (255, 248, 175), "dust"),
+    ("electronic_circuit", "Electronic Circuit", (45, 135, 72), (235, 195, 60), "part"),
+    ("speed_module", "Speed Module", (65, 165, 240), (190, 235, 255), "part"),
+    ("efficiency_module", "Efficiency Module", (65, 205, 110), (190, 250, 210), "part"),
+    ("overclock_module", "Overclock Module", (235, 75, 65), (255, 195, 95), "part"),
+    ("uranium_fuel_rod", "Uranium Fuel Rod", (95, 225, 85), (175, 255, 140), "ingot"),
+    ("turret_ammo", "Steel Turret Ammo", (148, 152, 158), (225, 165, 55), "part"),
+    ("core_sampler", "Handheld Core Sampler", (126, 134, 142), (235, 175, 55), "tool"),
+    ("electric_drill", "Rechargeable Electric Drill", (110, 120, 132), (80, 215, 245), "tool"),
+    ("electric_chainsaw", "Rechargeable Electric Chainsaw", (225, 140, 45), (190, 198, 208), "tool"),
+    ("electric_jetpack", "Electric Jetpack", (98, 112, 128), (95, 225, 255), "goggles"),
+    ("rubber_suit", "HV Insulating Rubber Suit", (235, 195, 45), (55, 58, 64), "goggles"),
+    # V3 items
+    ("low_density_structure", "Low-Density Structure", (210, 218, 226), (235, 165, 65), "ingot"),
+    ("rocket_control_unit", "Rocket Control Unit", (55, 125, 185), (105, 245, 195), "part"),
+    ("orbital_survey_satellite", "Orbital Survey Satellite", (195, 205, 220), (65, 145, 240), "goggles"),
+    ("iridium_ore", "Orbital Iridium Ore", (175, 185, 225), (235, 242, 255), "dust"),
+    ("iridium_ingot", "Iridium Ingot", (195, 208, 242), (242, 248, 255), "ingot"),
+    ("titanium_ore", "Orbital Titanium Ore", (155, 160, 175), (205, 212, 225), "dust"),
+    ("titanium_ingot", "Titanium Ingot", (178, 186, 202), (226, 234, 248), "ingot"),
+    ("helium3_canister", "Helium-3 Canister", (110, 205, 255), (215, 245, 255), "part"),
+    ("superconductor_cable", "Superconductor Cable", (85, 230, 255), (205, 248, 255), "part"),
+    ("iridium_power_armor", "Iridium Power Armor", (165, 185, 235), (110, 240, 255), "goggles"),
+    ("personal_roboport", "Personal Roboport Backpack", (96, 112, 132), (105, 235, 250), "goggles"),
 ]
 
 
@@ -464,10 +519,69 @@ def main() -> None:
             },
             "result": {"id": f"{MOD_ID}:deep_bore_drill", "count": 1},
         },
+        "pumpjack": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["SSS", "HCH", "S S"],
+            "key": {
+                "S": f"{MOD_ID}:steel_ingot",
+                "H": f"{MOD_ID}:heavy_copper_coil",
+                "C": f"{MOD_ID}:steel_casing",
+            },
+            "result": {"id": f"{MOD_ID}:pumpjack", "count": 1},
+        },
+        "distillation_refinery": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["ASA", "SCS", "ASA"],
+            "key": {
+                "A": f"{MOD_ID}:aluminum_ingot",
+                "S": f"{MOD_ID}:steel_ingot",
+                "C": f"{MOD_ID}:steel_casing",
+            },
+            "result": {"id": f"{MOD_ID}:distillation_refinery", "count": 1},
+        },
+        "roboport": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["AEA", "ECE", "SSS"],
+            "key": {
+                "A": f"{MOD_ID}:aluminum_ingot",
+                "E": f"{MOD_ID}:electronic_circuit",
+                "C": f"{MOD_ID}:steel_casing",
+                "S": f"{MOD_ID}:steel_ingot",
+            },
+            "result": {"id": f"{MOD_ID}:roboport", "count": 1},
+        },
+        "rocket_silo": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["LRL", "CSC", "RRR"],
+            "key": {
+                "L": f"{MOD_ID}:low_density_structure",
+                "R": f"{MOD_ID}:rocket_control_unit",
+                "C": f"{MOD_ID}:reinforced_concrete",
+                "S": f"{MOD_ID}:steel_casing",
+            },
+            "result": {"id": f"{MOD_ID}:rocket_silo", "count": 1},
+        },
+        "fusion_reactor": {
+            "type": "minecraft:crafting_shaped",
+            "pattern": ["ITI", "SHS", "ITI"],
+            "key": {
+                "I": f"{MOD_ID}:iridium_ingot",
+                "T": f"{MOD_ID}:titanium_ingot",
+                "S": f"{MOD_ID}:superconductor_cable",
+                "H": f"{MOD_ID}:helium3_canister",
+            },
+            "result": {"id": f"{MOD_ID}:fusion_reactor", "count": 1},
+        },
     }
 
     for rname, recipe in recipes.items():
         write_json(DATA / "recipe" / f"{rname}.json", recipe)
+
+    # Also emit mod/icon.png (crisp 16x16 industrial hazard/coil badge)
+    write_png_16x16(
+        MOD_DIR / "icon.png",
+        make_block_texture((36, 44, 56), (240, 180, 41), "coil"),
+    )
 
     print(
         f"Generated {len(BLOCKS)} blocks, {len(ITEMS)} items, and {len(recipes)} recipes under {MOD_DIR}"

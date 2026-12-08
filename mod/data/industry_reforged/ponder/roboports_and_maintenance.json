@@ -1,0 +1,59 @@
+{
+  "id": "roboports_and_maintenance",
+  "title": "Roboports & Machine Maintenance",
+  "summary": "Service worn machines manually with an Engineer's Wrench, with MineColonies colonists, or automatically via Roboport repair drones.",
+  "triggers": [
+    "industry_reforged:roboport",
+    "industry_reforged:engineers_wrench",
+    "industry_reforged:charging_pad"
+  ],
+  "scene_size": [
+    7,
+    4,
+    5
+  ],
+  "shows_failure_mode": false,
+  "steps": [
+    {
+      "tick_offset": 0,
+      "duration_ticks": 70,
+      "caption": "Stock a Roboport with Lubricant, Carbon Brushes, and Bearings: repair drones automatically service worn machines before they pause.",
+      "tone": "Safe",
+      "place_blocks": [
+        [
+          {
+            "x": 1,
+            "y": 1,
+            "z": 2
+          },
+          "industry_reforged:roboport"
+        ],
+        [
+          {
+            "x": 4,
+            "y": 1,
+            "z": 2
+          },
+          "industry_reforged:electric_crusher"
+        ]
+      ],
+      "highlights": [
+        {
+          "from": {
+            "x": 1,
+            "y": 1,
+            "z": 2
+          },
+          "to": {
+            "x": 4,
+            "y": 1,
+            "z": 2
+          },
+          "tone": "Safe",
+          "label": "Shared MaintenanceQueue Dispatch"
+        }
+      ],
+      "effect_cue": null
+    }
+  ]
+}

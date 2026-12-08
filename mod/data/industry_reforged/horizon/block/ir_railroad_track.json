@@ -1,0 +1,6 @@
+{
+  "template": "minecraft:rail",
+  "properties": {
+    "hardness": 2.0
+  }
+}

@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 license = "MIT"
 publish = false
-description = "Thin Horizon mod_api v0.2 adapter (dual WASM / Native) for Industry Reforged."
+description = "Thin Horizon mod_api v0.2 adapter (dual WASM / Native) for Industry Reforged (V1 + V2 + V3)."
 
 [lib]
 name = "industry_reforged"
@@ -22,7 +22,11 @@ ir-grid = { path = "../crates/ir-grid" }
 ir-logistics = { path = "../crates/ir-logistics" }
 ir-machines = { path = "../crates/ir-machines" }
 ir-mining = { path = "../crates/ir-mining" }
+ir-oil = { path = "../crates/ir-oil" }
 ir-ponder = { path = "../crates/ir-ponder" }
+ir-rail = { path = "../crates/ir-rail" }
+ir-space = { path = "../crates/ir-space" }
+ir-world = { path = "../crates/ir-world" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 

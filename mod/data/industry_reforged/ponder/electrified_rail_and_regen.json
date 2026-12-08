@@ -1,0 +1,67 @@
+{
+  "id": "electrified_rail_and_regen",
+  "title": "Electrified Rail & Regen Braking",
+  "summary": "Wire HV power into Traction Substations and Overhead Catenary Masts to run electric freight trains with downhill regenerative braking.",
+  "triggers": [
+    "industry_reforged:traction_substation",
+    "industry_reforged:catenary_mast",
+    "industry_reforged:ir_railroad_track"
+  ],
+  "scene_size": [
+    9,
+    5,
+    5
+  ],
+  "shows_failure_mode": false,
+  "steps": [
+    {
+      "tick_offset": 0,
+      "duration_ticks": 70,
+      "caption": "Connect a Trackside Traction Substation to your 33 kV HV line and place Catenary Masts along IR or Create-Horizon tracks.",
+      "tone": "Info",
+      "place_blocks": [
+        [
+          {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "industry_reforged:traction_substation"
+        ],
+        [
+          {
+            "x": 2,
+            "y": 1,
+            "z": 2
+          },
+          "industry_reforged:catenary_mast"
+        ],
+        [
+          {
+            "x": 6,
+            "y": 1,
+            "z": 2
+          },
+          "industry_reforged:catenary_mast"
+        ]
+      ],
+      "highlights": [
+        {
+          "from": {
+            "x": 2,
+            "y": 1,
+            "z": 2
+          },
+          "to": {
+            "x": 6,
+            "y": 3,
+            "z": 2
+          },
+          "tone": "Safe",
+          "label": "Overhead Catenary • Downhill Regen"
+        }
+      ],
+      "effect_cue": null
+    }
+  ]
+}
