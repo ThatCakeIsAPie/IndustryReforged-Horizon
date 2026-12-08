@@ -1,0 +1,17 @@
+[package]
+name = "ir-space"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Pure-Rust Age 4 Space Age: Multiblock Rocket Silo, Orbital Asteroid Dimension, Docking Clamps, Automated Harvester Rockets, Helium-3 Fusion, and Iridium Power Armor."
+
+[dependencies]
+ir-core = { workspace = true }
+ir-grid = { workspace = true }
+ir-logistics = { workspace = true }
+serde = { workspace = true }
+
+[lints]
+workspace = true

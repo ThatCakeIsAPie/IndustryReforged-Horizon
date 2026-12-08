@@ -10,6 +10,7 @@ members = [
     "crates/ir-oil",
     "crates/ir-rail",
     "crates/ir-world",
+    "crates/ir-space",
 ]
 exclude = ["mod"]
 
