@@ -1,0 +1,16 @@
+[package]
+name = "ir-logistics"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Pure-Rust powered conveyors, end-dumping, Level Sensors, Signal Wires, and Filter Robot Arms for Industry Reforged."
+
+[dependencies]
+ir-core = { workspace = true }
+ir-grid = { workspace = true }
+serde = { workspace = true }
+
+[lints]
+workspace = true

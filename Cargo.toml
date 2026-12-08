@@ -3,6 +3,7 @@ resolver = "2"
 members = [
     "crates/ir-core",
     "crates/ir-grid",
+    "crates/ir-logistics",
 ]
 exclude = ["mod"]
 
@@ -16,6 +17,7 @@ repository = "https://github.com/ThatCakeIsAPie/IndustryReforged-Horizon"
 [workspace.dependencies]
 serde = { version = "1", features = ["derive"] }
 ir-core = { path = "crates/ir-core" }
+ir-grid = { path = "crates/ir-grid" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
