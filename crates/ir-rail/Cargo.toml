@@ -1,0 +1,16 @@
+[package]
+name = "ir-rail"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Pure-Rust electrified catenary rail, traction substations, regenerative braking, prebuilt IR trains, and Create-Horizon track unification."
+
+[dependencies]
+ir-core = { workspace = true }
+ir-grid = { workspace = true }
+serde = { workspace = true }
+
+[lints]
+workspace = true
