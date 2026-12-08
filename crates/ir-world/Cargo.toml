@@ -1,0 +1,15 @@
+[package]
+name = "ir-world"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Pure-Rust Industrial Heat Map, Pillager Raids, Defense Turrets/Fences, Restorable Ruins, Roboports & Drones, Rechargeable Electric Tools, and MineColonies Bridge."
+
+[dependencies]
+ir-core = { workspace = true }
+serde = { workspace = true }
+
+[lints]
+workspace = true
