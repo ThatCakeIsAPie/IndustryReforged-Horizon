@@ -1,0 +1,124 @@
+{
+  "id": "breaker_panels_vs_fires",
+  "title": "Breaker Panels vs Electrical Fires",
+  "summary": "Protect every circuit with a Breaker Panel or risk overloaded wires catching fire until powered down.",
+  "triggers": [
+    "industry_reforged:breaker_panel",
+    "industry_reforged:disconnect_switch",
+    "industry_reforged:lightning_arrester"
+  ],
+  "scene_size": [
+    7,
+    4,
+    5
+  ],
+  "shows_failure_mode": true,
+  "steps": [
+    {
+      "tick_offset": 0,
+      "duration_ticks": 75,
+      "caption": "Failure Mode: Overloading an unprotected 60 A copper wire makes it smoke (120°C), glow orange (220°C), and catch fire (300°C) until you cut power!",
+      "tone": "FailureMode",
+      "place_blocks": [
+        [
+          {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "industry_reforged:alternator"
+        ],
+        [
+          {
+            "x": 2,
+            "y": 1,
+            "z": 1
+          },
+          "industry_reforged:copper_wire_lv"
+        ],
+        [
+          {
+            "x": 3,
+            "y": 1,
+            "z": 1
+          },
+          "industry_reforged:electric_arc_furnace"
+        ]
+      ],
+      "highlights": [
+        {
+          "from": {
+            "x": 2,
+            "y": 1,
+            "z": 1
+          },
+          "to": {
+            "x": 2,
+            "y": 1,
+            "z": 1
+          },
+          "tone": "FailureMode",
+          "label": "ON FIRE! Cut upstream power!"
+        }
+      ],
+      "effect_cue": "wire_fire"
+    },
+    {
+      "tick_offset": 75,
+      "duration_ticks": 75,
+      "caption": "Safe Wiring: A 60 A Breaker Panel trips open with a loud CLACK before the wire ever reaches 120°C—saving your base.",
+      "tone": "Safe",
+      "place_blocks": [
+        [
+          {
+            "x": 1,
+            "y": 1,
+            "z": 3
+          },
+          "industry_reforged:alternator"
+        ],
+        [
+          {
+            "x": 2,
+            "y": 1,
+            "z": 3
+          },
+          "industry_reforged:breaker_panel"
+        ],
+        [
+          {
+            "x": 3,
+            "y": 1,
+            "z": 3
+          },
+          "industry_reforged:copper_wire_lv"
+        ],
+        [
+          {
+            "x": 4,
+            "y": 1,
+            "z": 3
+          },
+          "industry_reforged:electric_arc_furnace"
+        ]
+      ],
+      "highlights": [
+        {
+          "from": {
+            "x": 2,
+            "y": 1,
+            "z": 3
+          },
+          "to": {
+            "x": 2,
+            "y": 1,
+            "z": 3
+          },
+          "tone": "Safe",
+          "label": "*CLACK* Tripped Safely"
+        }
+      ],
+      "effect_cue": "breaker_clack"
+    }
+  ]
+}

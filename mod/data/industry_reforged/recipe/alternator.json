@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ICI",
+    "CSC",
+    "ICI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "C": "industry_reforged:heavy_copper_coil",
+    "S": "minecraft:redstone_block"
+  },
+  "result": {
+    "id": "industry_reforged:alternator",
+    "count": 1
+  }
+}

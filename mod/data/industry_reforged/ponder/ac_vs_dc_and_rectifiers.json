@@ -1,0 +1,116 @@
+{
+  "id": "ac_vs_dc_and_rectifiers",
+  "title": "AC vs DC & Rectifiers",
+  "summary": "Why Hall-Heroult Aluminum Electrolysis needs Rectified DC—and what happens on raw AC.",
+  "triggers": [
+    "industry_reforged:rectifier",
+    "industry_reforged:hall_heroult_cell",
+    "industry_reforged:inverter"
+  ],
+  "scene_size": [
+    7,
+    4,
+    5
+  ],
+  "shows_failure_mode": true,
+  "steps": [
+    {
+      "tick_offset": 0,
+      "duration_ticks": 70,
+      "caption": "Failure Mode: Wiring raw 60 Hz AC straight into a Hall-Heroult Electrolysis Cell makes it stutter, buzz, and overheat!",
+      "tone": "FailureMode",
+      "place_blocks": [
+        [
+          {
+            "x": 1,
+            "y": 1,
+            "z": 2
+          },
+          "industry_reforged:alternator"
+        ],
+        [
+          {
+            "x": 2,
+            "y": 1,
+            "z": 2
+          },
+          "industry_reforged:mv_cable"
+        ],
+        [
+          {
+            "x": 3,
+            "y": 1,
+            "z": 2
+          },
+          "industry_reforged:hall_heroult_cell"
+        ]
+      ],
+      "highlights": [
+        {
+          "from": {
+            "x": 3,
+            "y": 1,
+            "z": 2
+          },
+          "to": {
+            "x": 3,
+            "y": 1,
+            "z": 2
+          },
+          "tone": "FailureMode",
+          "label": "Wrong Mode! Raw AC on DC Cell"
+        }
+      ],
+      "effect_cue": "ac_stutter_arc"
+    },
+    {
+      "tick_offset": 70,
+      "duration_ticks": 70,
+      "caption": "Fix: Insert a Rectifier (AC -> DC) inline to deliver clean DC and smelt Alumina + Carbon into Aluminum Ingots.",
+      "tone": "Safe",
+      "place_blocks": [
+        [
+          {
+            "x": 2,
+            "y": 1,
+            "z": 2
+          },
+          "industry_reforged:rectifier"
+        ],
+        [
+          {
+            "x": 3,
+            "y": 1,
+            "z": 2
+          },
+          "industry_reforged:mv_cable"
+        ],
+        [
+          {
+            "x": 4,
+            "y": 1,
+            "z": 2
+          },
+          "industry_reforged:hall_heroult_cell"
+        ]
+      ],
+      "highlights": [
+        {
+          "from": {
+            "x": 2,
+            "y": 1,
+            "z": 2
+          },
+          "to": {
+            "x": 4,
+            "y": 1,
+            "z": 2
+          },
+          "tone": "Safe",
+          "label": "Clean DC • 100% Electrolysis"
+        }
+      ],
+      "effect_cue": "rectifier_hum"
+    }
+  ]
+}

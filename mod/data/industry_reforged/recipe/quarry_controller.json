@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SMS",
+    "DCD",
+    "SPS"
+  ],
+  "key": {
+    "S": "industry_reforged:steel_ingot",
+    "M": "industry_reforged:motor_controller",
+    "D": "minecraft:diamond_pickaxe",
+    "C": "industry_reforged:steel_casing",
+    "P": "industry_reforged:heavy_copper_coil"
+  },
+  "result": {
+    "id": "industry_reforged:quarry_controller",
+    "count": 1
+  }
+}

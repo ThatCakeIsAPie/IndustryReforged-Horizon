@@ -1,0 +1,107 @@
+{
+  "id": "your_first_alternator",
+  "title": "Your First Alternator",
+  "summary": "Generate 60 Hz AC power from a Create Steam Engine shaft or a standalone Coal Steam Boiler.",
+  "triggers": [
+    "industry_reforged:alternator",
+    "industry_reforged:coal_steam_boiler"
+  ],
+  "scene_size": [
+    7,
+    4,
+    5
+  ],
+  "shows_failure_mode": false,
+  "steps": [
+    {
+      "tick_offset": 0,
+      "duration_ticks": 60,
+      "caption": "Bolt an Alternator onto a Create Steam Engine shaft—or a standalone Coal Steam Boiler.",
+      "tone": "Info",
+      "place_blocks": [
+        [
+          {
+            "x": 1,
+            "y": 1,
+            "z": 2
+          },
+          "industry_reforged:coal_steam_boiler"
+        ],
+        [
+          {
+            "x": 2,
+            "y": 1,
+            "z": 2
+          },
+          "industry_reforged:alternator"
+        ]
+      ],
+      "highlights": [
+        {
+          "from": {
+            "x": 2,
+            "y": 1,
+            "z": 2
+          },
+          "to": {
+            "x": 2,
+            "y": 1,
+            "z": 2
+          },
+          "tone": "Safe",
+          "label": "240 V AC • 60.0 Hz"
+        }
+      ],
+      "effect_cue": "alternator_hum"
+    },
+    {
+      "tick_offset": 60,
+      "duration_ticks": 70,
+      "caption": "Run LV Copper Wire through a Breaker Panel to your first Electric Furnace or Crusher.",
+      "tone": "Safe",
+      "place_blocks": [
+        [
+          {
+            "x": 3,
+            "y": 1,
+            "z": 2
+          },
+          "industry_reforged:breaker_panel"
+        ],
+        [
+          {
+            "x": 4,
+            "y": 1,
+            "z": 2
+          },
+          "industry_reforged:copper_wire_lv"
+        ],
+        [
+          {
+            "x": 5,
+            "y": 1,
+            "z": 2
+          },
+          "industry_reforged:electric_furnace"
+        ]
+      ],
+      "highlights": [
+        {
+          "from": {
+            "x": 4,
+            "y": 1,
+            "z": 2
+          },
+          "to": {
+            "x": 5,
+            "y": 1,
+            "z": 2
+          },
+          "tone": "Safe",
+          "label": "Resistive loads work on AC or DC"
+        }
+      ],
+      "effect_cue": null
+    }
+  ]
+}

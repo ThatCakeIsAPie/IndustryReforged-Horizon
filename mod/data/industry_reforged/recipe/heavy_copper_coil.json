@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CCC",
+    "CIC",
+    "CCC"
+  ],
+  "key": {
+    "C": "industry_reforged:copper_wire_lv",
+    "I": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "industry_reforged:heavy_copper_coil",
+    "count": 2
+  }
+}

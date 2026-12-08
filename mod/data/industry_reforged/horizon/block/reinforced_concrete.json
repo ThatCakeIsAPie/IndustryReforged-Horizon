@@ -1,0 +1,6 @@
+{
+  "template": "minecraft:gray_concrete",
+  "properties": {
+    "hardness": 8.0
+  }
+}

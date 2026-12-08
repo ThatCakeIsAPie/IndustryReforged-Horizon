@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ILI",
+    "CRC",
+    "III"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "L": "minecraft:lever",
+    "C": "industry_reforged:copper_wire_lv",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "industry_reforged:breaker_panel",
+    "count": 1
+  }
+}

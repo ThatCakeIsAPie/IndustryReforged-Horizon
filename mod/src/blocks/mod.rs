@@ -1,0 +1,76 @@
+//! `BlockPart` and `ItemPart` registrations connecting Horizon blocks/items to `WorldRuntime`.
+
+use crate::world::runtime;
+use ir_core::BlockPos;
+use mod_api::{
+    BlockPart, HostSide, InteractionResult, ItemPart, Text, UseItemEvent,
+};
+
+/// Shared `BlockPart` attached to all Industry Reforged industrial blocks.
+pub struct IndustrialBlockPart {
+    pub block_path: &'static str,
+}
+
+#[mod_api::horizon_part]
+impl BlockPart for IndustrialBlockPart {}
+
+/// `ItemPart` for the **Multimeter / Voltmeter** (inspects live V, A, W, Hz, AC/DC, wire temp).
+pub struct MultimeterItem;
+
+#[mod_api::horizon_part]
+impl ItemPart for MultimeterItem {
+    fn use_item(
+        &self,
+        host: HostSide<'_>,
+        _event: &mut UseItemEvent<'_>,
+    ) -> Option<InteractionResult> {
+        if let HostSide::Server(server) = host
+            && let Ok(rt) = runtime().lock()
+        {
+            let islands = rt.grid.islands.len();
+            let pending_maint = rt.maintenance_queue.len();
+            let _ = server.messages().broadcast(Text::literal(format!(
+                "[Multimeter] Active grid islands: {islands} | Pending maintenance: {pending_maint}"
+            )));
+            return Some(InteractionResult::Success);
+        }
+        None
+    }
+}
+
+/// `ItemPart` for the **Engineer's Wrench** (rotates, configures, and services worn machines).
+pub struct EngineersWrenchItem;
+
+#[mod_api::horizon_part]
+impl ItemPart for EngineersWrenchItem {
+    fn use_item(
+        &self,
+        host: HostSide<'_>,
+        _event: &mut UseItemEvent<'_>,
+    ) -> Option<InteractionResult> {
+        if let HostSide::Server(server) = host
+            && let Ok(mut rt) = runtime().lock()
+        {
+            let mut serviced = 0usize;
+            let mut queue = std::mem::take(&mut rt.maintenance_queue);
+            for machine in rt.machines.values_mut() {
+                if machine.wear.wear > 0 {
+                    machine.service(&mut queue);
+                    serviced += 1;
+                }
+            }
+            rt.maintenance_queue = queue;
+            if serviced > 0 {
+                let _ = server.messages().broadcast(Text::literal(format!(
+                    "[Engineer's Wrench] Serviced {serviced} industrial machine(s)."
+                )));
+                return Some(InteractionResult::Success);
+            }
+            let summary = rt.inspect_position(BlockPos::ZERO);
+            let _ = server
+                .messages()
+                .broadcast(Text::literal(format!("[Engineer's Wrench] {summary}")));
+        }
+        None
+    }
+}

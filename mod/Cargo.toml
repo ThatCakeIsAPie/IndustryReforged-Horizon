@@ -1,0 +1,30 @@
+[package]
+name = "industry-reforged-mod"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "Thin Horizon mod_api v0.2 adapter (dual WASM / Native) for Industry Reforged."
+
+[lib]
+name = "industry_reforged"
+path = "src/lib.rs"
+
+[features]
+default = []
+# Optional Create-Horizon companion bridge (enabled automatically when Create-Horizon is present).
+create = []
+
+[dependencies]
+horizon-mod-api = { git = "https://github.com/ThatCakeIsAPie/horizon.git", branch = "earth/up" }
+ir-core = { path = "../crates/ir-core" }
+ir-grid = { path = "../crates/ir-grid" }
+ir-logistics = { path = "../crates/ir-logistics" }
+ir-machines = { path = "../crates/ir-machines" }
+ir-mining = { path = "../crates/ir-mining" }
+ir-ponder = { path = "../crates/ir-ponder" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Standalone Horizon mod package (excluded from the pure-Rust simulation workspace).
+[workspace]

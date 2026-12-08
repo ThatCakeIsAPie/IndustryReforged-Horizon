@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SGS",
+    "CRC",
+    "SSS"
+  ],
+  "key": {
+    "S": "industry_reforged:steel_ingot",
+    "G": "minecraft:quartz",
+    "C": "industry_reforged:copper_wire_lv",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "industry_reforged:rectifier",
+    "count": 1
+  }
+}

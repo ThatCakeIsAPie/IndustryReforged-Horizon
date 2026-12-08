@@ -1,0 +1,6 @@
+{
+  "template": "minecraft:lightning_rod",
+  "properties": {
+    "hardness": 3.0
+  }
+}

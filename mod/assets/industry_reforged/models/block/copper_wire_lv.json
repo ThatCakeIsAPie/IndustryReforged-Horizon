@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "industry_reforged:block/copper_wire_lv"
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "id": "conveyors_and_level_sensors",
+  "title": "Conveyors & Level Sensors",
+  "summary": "Prevent end-dumping belt spills with a Level Sensor, Signal Wire, and Motor Controller (VFD).",
+  "triggers": [
+    "industry_reforged:powered_conveyor",
+    "industry_reforged:conveyor_motor",
+    "industry_reforged:level_sensor",
+    "industry_reforged:motor_controller",
+    "industry_reforged:filter_robot_arm"
+  ],
+  "scene_size": [
+    7,
+    4,
+    5
+  ],
+  "shows_failure_mode": true,
+  "steps": [
+    {
+      "tick_offset": 0,
+      "duration_ticks": 65,
+      "caption": "Powered Conveyors tip items directly into open furnaces below—but if the furnace fills up, items spill onto the floor!",
+      "tone": "FailureMode",
+      "place_blocks": [
+        [
+          {
+            "x": 1,
+            "y": 2,
+            "z": 2
+          },
+          "industry_reforged:powered_conveyor"
+        ],
+        [
+          {
+            "x": 2,
+            "y": 2,
+            "z": 2
+          },
+          "industry_reforged:powered_conveyor"
+        ],
+        [
+          {
+            "x": 3,
+            "y": 1,
+            "z": 2
+          },
+          "industry_reforged:electric_furnace"
+        ]
+      ],
+      "highlights": [
+        {
+          "from": {
+            "x": 3,
+            "y": 2,
+            "z": 2
+          },
+          "to": {
+            "x": 3,
+            "y": 1,
+            "z": 2
+          },
+          "tone": "FailureMode",
+          "label": "Overflow Spill!"
+        }
+      ],
+      "effect_cue": "item_spill"
+    },
+    {
+      "tick_offset": 65,
+      "duration_ticks": 75,
+      "caption": "Clip a Level Sensor (stop >= 80%) to the furnace and run Signal Wire to the Motor Controller (VFD): the belt pauses cleanly with zero spills!",
+      "tone": "Safe",
+      "place_blocks": [
+        [
+          {
+            "x": 3,
+            "y": 1,
+            "z": 3
+          },
+          "industry_reforged:level_sensor"
+        ],
+        [
+          {
+            "x": 2,
+            "y": 1,
+            "z": 3
+          },
+          "industry_reforged:signal_wire"
+        ],
+        [
+          {
+            "x": 1,
+            "y": 1,
+            "z": 3
+          },
+          "industry_reforged:motor_controller"
+        ]
+      ],
+      "highlights": [
+        {
+          "from": {
+            "x": 1,
+            "y": 1,
+            "z": 3
+          },
+          "to": {
+            "x": 3,
+            "y": 1,
+            "z": 3
+          },
+          "tone": "Safe",
+          "label": "PLC Pause @ 80% + Sag Smoothing"
+        }
+      ],
+      "effect_cue": null
+    }
+  ]
+}

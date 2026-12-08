@@ -1,0 +1,156 @@
+{
+  "id": "transformers_and_line_loss",
+  "title": "Transformers & Line Loss",
+  "summary": "Step voltage up 10x to cut I²R heat loss by 100x—and never feed DC into an AC Transformer.",
+  "triggers": [
+    "industry_reforged:transformer_lv_mv",
+    "industry_reforged:mv_cable"
+  ],
+  "scene_size": [
+    9,
+    4,
+    5
+  ],
+  "shows_failure_mode": true,
+  "steps": [
+    {
+      "tick_offset": 0,
+      "duration_ticks": 65,
+      "caption": "Long LV (240 V) runs carry high amps, wasting power as I²R heat and sagging voltage.",
+      "tone": "Warning",
+      "place_blocks": [
+        [
+          {
+            "x": 1,
+            "y": 1,
+            "z": 2
+          },
+          "industry_reforged:alternator"
+        ],
+        [
+          {
+            "x": 2,
+            "y": 1,
+            "z": 2
+          },
+          "industry_reforged:copper_wire_lv"
+        ],
+        [
+          {
+            "x": 6,
+            "y": 1,
+            "z": 2
+          },
+          "industry_reforged:electric_crusher"
+        ]
+      ],
+      "highlights": [
+        {
+          "from": {
+            "x": 2,
+            "y": 1,
+            "z": 2
+          },
+          "to": {
+            "x": 5,
+            "y": 1,
+            "z": 2
+          },
+          "tone": "Warning",
+          "label": "40 A -> Heavy I²R Drop"
+        }
+      ],
+      "effect_cue": null
+    },
+    {
+      "tick_offset": 65,
+      "duration_ticks": 70,
+      "caption": "Step up 10x to MV (2,400 V) with an AC Transformer: current drops 10x and line loss drops 100x!",
+      "tone": "Safe",
+      "place_blocks": [
+        [
+          {
+            "x": 2,
+            "y": 1,
+            "z": 2
+          },
+          "industry_reforged:transformer_lv_mv"
+        ],
+        [
+          {
+            "x": 3,
+            "y": 1,
+            "z": 2
+          },
+          "industry_reforged:mv_cable"
+        ],
+        [
+          {
+            "x": 6,
+            "y": 1,
+            "z": 2
+          },
+          "industry_reforged:transformer_lv_mv"
+        ]
+      ],
+      "highlights": [
+        {
+          "from": {
+            "x": 3,
+            "y": 1,
+            "z": 2
+          },
+          "to": {
+            "x": 5,
+            "y": 1,
+            "z": 2
+          },
+          "tone": "Safe",
+          "label": "4 A @ 2.4 kV -> 100x Less Loss"
+        }
+      ],
+      "effect_cue": null
+    },
+    {
+      "tick_offset": 135,
+      "duration_ticks": 65,
+      "caption": "Failure Mode: Feeding DC (Battery/Solar without an Inverter) into a Transformer outputs 0 V and overheats the core!",
+      "tone": "FailureMode",
+      "place_blocks": [
+        [
+          {
+            "x": 1,
+            "y": 1,
+            "z": 2
+          },
+          "industry_reforged:battery_bank"
+        ],
+        [
+          {
+            "x": 2,
+            "y": 1,
+            "z": 2
+          },
+          "industry_reforged:transformer_lv_mv"
+        ]
+      ],
+      "highlights": [
+        {
+          "from": {
+            "x": 2,
+            "y": 1,
+            "z": 2
+          },
+          "to": {
+            "x": 2,
+            "y": 1,
+            "z": 2
+          },
+          "tone": "FailureMode",
+          "label": "DC Core Saturation! Add Inverter"
+        }
+      ],
+      "effect_cue": "transformer_dc_buzz"
+    }
+  ]
+}

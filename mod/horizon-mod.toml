@@ -1,0 +1,15 @@
+id = "industry_reforged"
+name = "Industry Reforged"
+version = "0.1.0"
+description = "Realistic AC/DC electrical grids, powered conveyors, zero-new-ore metallurgy, quarries, and Earth-to-Space industry."
+authors = ["Industry Reforged Contributors"]
+api = "0.2"
+side = "both"
+capabilities = ["registries"]
+
+[dependencies]
+create = { version = "*", optional = true, side = "both", order = "after", reason = "Connects Create rotational power to AC Alternators and shares Ponder tutorials" }
+
+[properties]
+maintenance_api_version = 1
+grid_api_version = 1

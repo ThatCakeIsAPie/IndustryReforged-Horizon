@@ -1,0 +1,6 @@
+{
+  "template": "minecraft:blast_furnace",
+  "properties": {
+    "hardness": 4.0
+  }
+}

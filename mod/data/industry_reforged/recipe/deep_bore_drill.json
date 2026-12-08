@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SCS",
+    "HCH",
+    " I "
+  ],
+  "key": {
+    "S": "industry_reforged:steel_ingot",
+    "C": "industry_reforged:steel_casing",
+    "H": "industry_reforged:heavy_copper_coil",
+    "I": "minecraft:iron_pickaxe"
+  },
+  "result": {
+    "id": "industry_reforged:deep_bore_drill",
+    "count": 1
+  }
+}

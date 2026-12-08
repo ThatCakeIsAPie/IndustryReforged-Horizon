@@ -1,0 +1,124 @@
+{
+  "id": "gantry_quarry_setup",
+  "title": "Setting Up a Gantry Quarry",
+  "summary": "Deploy a 3x3 chunk Mechanical Gantry Drill Quarry (or 4-Landmark custom bounds) and route ore onto conveyors.",
+  "triggers": [
+    "industry_reforged:quarry_controller",
+    "industry_reforged:quarry_landmark",
+    "industry_reforged:deep_bore_drill"
+  ],
+  "scene_size": [
+    9,
+    6,
+    9
+  ],
+  "shows_failure_mode": false,
+  "steps": [
+    {
+      "tick_offset": 0,
+      "duration_ticks": 65,
+      "caption": "Drop a Quarry Controller for an instant 3x3 chunk (48x48) gantry—or frame any rectangle up to 64x64 with 4 Landmarks.",
+      "tone": "Info",
+      "place_blocks": [
+        [
+          {
+            "x": 1,
+            "y": 1,
+            "z": 4
+          },
+          "industry_reforged:quarry_controller"
+        ],
+        [
+          {
+            "x": 2,
+            "y": 1,
+            "z": 2
+          },
+          "industry_reforged:quarry_landmark"
+        ],
+        [
+          {
+            "x": 6,
+            "y": 1,
+            "z": 2
+          },
+          "industry_reforged:quarry_landmark"
+        ],
+        [
+          {
+            "x": 2,
+            "y": 1,
+            "z": 6
+          },
+          "industry_reforged:quarry_landmark"
+        ],
+        [
+          {
+            "x": 6,
+            "y": 1,
+            "z": 6
+          },
+          "industry_reforged:quarry_landmark"
+        ]
+      ],
+      "highlights": [
+        {
+          "from": {
+            "x": 2,
+            "y": 1,
+            "z": 2
+          },
+          "to": {
+            "x": 6,
+            "y": 5,
+            "z": 6
+          },
+          "tone": "Info",
+          "label": "Steel Gantry Footprint"
+        }
+      ],
+      "effect_cue": null
+    },
+    {
+      "tick_offset": 65,
+      "duration_ticks": 75,
+      "caption": "Supply MV AC power and attach a Powered Conveyor to the controller: the gantry erects itself, spins its drill head, and stops cleanly at bedrock or lava.",
+      "tone": "Safe",
+      "place_blocks": [
+        [
+          {
+            "x": 0,
+            "y": 1,
+            "z": 4
+          },
+          "industry_reforged:powered_conveyor"
+        ],
+        [
+          {
+            "x": 1,
+            "y": 2,
+            "z": 4
+          },
+          "industry_reforged:mv_cable"
+        ]
+      ],
+      "highlights": [
+        {
+          "from": {
+            "x": 0,
+            "y": 1,
+            "z": 4
+          },
+          "to": {
+            "x": 1,
+            "y": 2,
+            "z": 4
+          },
+          "tone": "Safe",
+          "label": "MV Power + Conveyor Output Bus"
+        }
+      ],
+      "effect_cue": "quarry_drill_spin"
+    }
+  ]
+}
