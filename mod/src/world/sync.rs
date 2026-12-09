@@ -117,12 +117,63 @@ pub fn pull_input_items(
             continue;
         }
         let item_id = ItemId::new(resource.item().id(host));
+        if item_id.as_str() == "minecraft:water_bucket" {
+            continue;
+        }
         // Pull up to 8 items per tick if our simulation inventory has room.
         let batch = avail.min(8);
         if dest.can_insert(&ItemStack::new(item_id.clone(), batch)) {
             let taken = cap.extract(host, tx, slot, &resource, batch);
             if taken > 0 {
                 let _ = dest.insert(ItemStack::new(item_id, taken));
+            }
+        }
+    }
+}
+
+/// Drains `minecraft:water_bucket` items placed in a machine's input GUI slots into its water tank
+/// (+1,000 mB per bucket) and places an empty `minecraft:bucket` in the machine's output slots.
+pub fn pull_water_buckets(
+    host: &mut dyn ServerHost,
+    tx: &Transaction,
+    level: LevelRef,
+    pos: BlockPos,
+    tank: &mut FluidTank,
+    input_slot_count: usize,
+    output_start_slot: usize,
+) {
+    if tank.capacity_mb().saturating_sub(tank.amount_mb()) < 1_000 {
+        return;
+    }
+    let Some(cap) = level.capability(host, &ITEMS, [pos.x, pos.y, pos.z], None) else {
+        return;
+    };
+    let Some(empty_bucket) = lookup_item_resource(&ItemId::new("minecraft:bucket")) else {
+        return;
+    };
+    let size = cap.size(host);
+    for slot in 0..size.min(input_slot_count) {
+        if tank.capacity_mb().saturating_sub(tank.amount_mb()) < 1_000 {
+            break;
+        }
+        let Some(resource) = cap.resource(host, slot) else {
+            continue;
+        };
+        if resource.item().id(host) != "minecraft:water_bucket" || cap.amount(host, slot) == 0 {
+            continue;
+        }
+        // Ensure an output slot can hold the returned empty bucket before consuming the water bucket.
+        let mut bucket_placed = false;
+        for out_slot in output_start_slot..size {
+            if cap.insert(host, tx, out_slot, &empty_bucket, 1) == 1 {
+                bucket_placed = true;
+                break;
+            }
+        }
+        if bucket_placed {
+            let taken = cap.extract(host, tx, slot, &resource, 1);
+            if taken == 1 {
+                tank.insert(&FluidStack::new(ir_core::fluids::water(), 1_000));
             }
         }
     }

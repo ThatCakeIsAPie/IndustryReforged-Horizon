@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "facing=north": {
       "model": "industry_reforged:block/automated_assembler"
+    },
+    "facing=east": {
+      "model": "industry_reforged:block/automated_assembler",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "industry_reforged:block/automated_assembler",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "industry_reforged:block/automated_assembler",
+      "y": 270
     }
   }
 }

@@ -3,7 +3,10 @@
 use crate::world::runtime;
 use ir_core::BlockPos;
 use ir_oil::ProspectingTier;
-use mod_api::{BlockPart, HostSide, InteractionResult, ItemPart, Text, UseItemEvent};
+use mod_api::{
+    BlockEntityEvent, BlockEntityPart, BlockPart, Compound, HostSide, InteractionResult, ItemPart,
+    LevelSide, Text, UseItemEvent,
+};
 
 /// Shared `BlockPart` attached to all Industry Reforged industrial blocks.
 pub struct IndustrialBlockPart {
@@ -12,6 +15,25 @@ pub struct IndustrialBlockPart {
 
 #[mod_api::horizon_part]
 impl BlockPart for IndustrialBlockPart {}
+
+/// Shared `BlockEntityPart` backing all Industry Reforged machines, generators, tanks, and
+/// containers so Horizon allocates real `BlockEntity::Mod` instances for `ITEMS`/`FLUIDS`/`ENERGY`
+/// and interactive `MOD_MENUS` GUIs.
+pub struct IndustrialBlockEntityPart;
+
+#[mod_api::horizon_part]
+impl BlockPart for IndustrialBlockEntityPart {}
+
+#[mod_api::horizon_part]
+impl BlockEntityPart for IndustrialBlockEntityPart {
+    fn block_entity(
+        &self,
+        _level: LevelSide<'_>,
+        _event: &mut BlockEntityEvent<'_>,
+    ) -> Option<Compound> {
+        Some(Compound::new())
+    }
+}
 
 /// `ItemPart` for the **Multimeter / Voltmeter** (inspects live V, A, W, Hz, AC/DC, wire temp).
 pub struct MultimeterItem;

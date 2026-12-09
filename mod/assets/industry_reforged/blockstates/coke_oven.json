@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "facing=north": {
       "model": "industry_reforged:block/coke_oven"
+    },
+    "facing=east": {
+      "model": "industry_reforged:block/coke_oven",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "industry_reforged:block/coke_oven",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "industry_reforged:block/coke_oven",
+      "y": 270
     }
   }
 }

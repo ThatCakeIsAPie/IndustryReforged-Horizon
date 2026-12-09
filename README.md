@@ -30,7 +30,10 @@ cargo test --workspace
 cargo check --manifest-path mod/Cargo.toml
 cargo check --manifest-path mod/Cargo.toml --features create
 
-# Regenerate procedural 16x16 art textures, models, declarations, recipes, and Ponder JSONs
+# Build the playable WebAssembly .hmod (NOTE: `--wasm` is required so the Rust runtime is packed!)
+cd mod && cargo horizon-mod build --wasm
+
+# Regenerate procedural 16x16 art textures, custom 3D models, declarations, recipes, and Ponder JSONs
 python3 tools/gen_v1_assets.py
 cargo run --package ir-ponder --example export_storyboards
 ```

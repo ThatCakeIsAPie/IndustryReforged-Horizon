@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "facing=north": {
       "model": "industry_reforged:block/rocket_silo"
+    },
+    "facing=east": {
+      "model": "industry_reforged:block/rocket_silo",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "industry_reforged:block/rocket_silo",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "industry_reforged:block/rocket_silo",
+      "y": 270
     }
   }
 }

@@ -13,15 +13,21 @@ pub mod client;
 pub mod compat;
 pub mod world;
 
-use crate::blocks::{CoreSamplerItem, EngineersWrenchItem, IndustrialBlockPart, MultimeterItem};
+use crate::blocks::{
+    CoreSamplerItem, EngineersWrenchItem, IndustrialBlockEntityPart, IndustrialBlockPart,
+    MultimeterItem,
+};
 use crate::client::draw_goggles_hud;
 use crate::compat::create::register_create_compat;
 use crate::world::sync::populate_key_cache;
-use crate::world::{ALL_BLOCKS, ALL_ITEMS, direction_from_yaw, prefab_definition, runtime};
+use crate::world::{
+    ALL_BLOCKS, ALL_ITEMS, BLOCK_ENTITY_BLOCKS, GUI_CONTAINER_BLOCKS, direction_from_yaw,
+    prefab_definition, runtime,
+};
 use ir_core::{BlockPos, Direction, MOD_ID};
 use ir_oil::ProspectingTier;
 use mod_api::{
-    BreakBlockEvent, ClientHost, EntityPlaceEvent, Flow, FluidKey, Hooks, HostSide,
+    BreakBlockEvent, ClientHost, EntityPlaceEvent, Flow, FluidKey, Hand, Hooks, HostSide,
     InteractionResult, LevelTickPostEvent, ModContainer, ModEnergyBuffer, ModFluidTanks, Registrar,
     RegistrationContext, RenderGuiPostEvent, RightClickBlockEvent, ServerHost, Text,
 };
@@ -112,7 +118,15 @@ impl Hooks for IndustryReforgedMod {
             ],
         );
 
-        // 2. Attach BlockParts, interactive MOD_MENUS containers, FLUIDS, and ENERGY to all blocks.
+        // 2. Declare the `industry_reforged:machine` BlockEntityType so Horizon allocates real
+        // `BlockEntity::Mod` instances (backing `ITEMS`/`FLUIDS`/`ENERGY` & `MOD_MENUS` GUIs!).
+        let machine_be = registrar
+            .block_entity_type("machine")
+            .blocks(BLOCK_ENTITY_BLOCKS)
+            .build();
+        let _ = registrar.block_entity_part(&machine_be, IndustrialBlockEntityPart);
+
+        // 3. Attach BlockParts, interactive MOD_MENUS containers, FLUIDS, and ENERGY to all blocks.
         for &block_path in ALL_BLOCKS {
             let key = registrar.block_key(&format!("{MOD_ID}:{block_path}"));
             registrar.block_part(key, IndustrialBlockPart { block_path });
@@ -343,14 +357,36 @@ impl Hooks for IndustryReforgedMod {
         host: HostSide<'_>,
         event: &mut RightClickBlockEvent<'_>,
     ) -> Flow {
-        if let HostSide::Server(server) = host
-            && let Some(stack) = event.click.stack.as_ref()
-        {
-            let held_id = stack.item().id(server);
-            let [x, y, z] = event.click.pos;
-            let pos = BlockPos::new(x, y, z);
+        let HostSide::Server(server) = host else {
+            return Flow::Continue;
+        };
+        if event.click.hand != Hand::Main {
+            return Flow::Continue;
+        }
 
-            if held_id == format!("{MOD_ID}:multimeter")
+        let coords = event.click.pos;
+        let pos = BlockPos::new(coords[0], coords[1], coords[2]);
+        let held_id = event.click.stack.as_ref().map(|s| s.item().id(server));
+
+        // Identify the clicked block in the live level and lazily adopt it into WorldRuntime if needed.
+        let clicked_path = server
+            .levels()
+            .list_levels()
+            .into_iter()
+            .find(|l| l.in_place(server))
+            .and_then(|level| level.block(server, coords))
+            .map(|b| b.id(server))
+            .and_then(|id| id.strip_prefix(&format!("{MOD_ID}:")).map(str::to_string));
+
+        if let Some(ref path) = clicked_path
+            && let Ok(mut rt) = runtime().lock()
+        {
+            rt.ensure_block_registered(pos, path, Direction::East);
+        }
+
+        // 1. Special tools & manual Water Bucket filling work on any Industry Reforged block.
+        if let Some(ref held) = held_id {
+            if held == &format!("{MOD_ID}:multimeter")
                 && let Ok(rt) = runtime().lock()
             {
                 let reading = rt.inspect_position(pos);
@@ -360,17 +396,19 @@ impl Hooks for IndustryReforgedMod {
                 *event.cancellation_result = InteractionResult::Success;
                 return Flow::Cancel;
             }
-            if held_id == format!("{MOD_ID}:engineers_wrench")
+            if held == &format!("{MOD_ID}:engineers_wrench")
                 && let Ok(mut rt) = runtime().lock()
-                && let Some(msg) = rt.wrench_interact(pos)
             {
+                let msg = rt
+                    .wrench_interact(pos)
+                    .unwrap_or_else(|| rt.inspect_position(pos));
                 let _ = server
                     .messages()
                     .broadcast(Text::literal(format!("[Engineer's Wrench] {msg}")));
                 *event.cancellation_result = InteractionResult::Success;
                 return Flow::Cancel;
             }
-            if held_id == format!("{MOD_ID}:core_sampler")
+            if held == &format!("{MOD_ID}:core_sampler")
                 && let Ok(rt) = runtime().lock()
             {
                 let report = rt.sample_oil_at(pos, ProspectingTier::HandheldCoreSampler);
@@ -380,7 +418,7 @@ impl Hooks for IndustryReforgedMod {
                 *event.cancellation_result = InteractionResult::Success;
                 return Flow::Cancel;
             }
-            if held_id == "minecraft:water_bucket"
+            if held == "minecraft:water_bucket"
                 && let Ok(mut rt) = runtime().lock()
                 && let Some(msg) = rt.try_fill_water_bucket(pos)
             {
@@ -391,6 +429,49 @@ impl Hooks for IndustryReforgedMod {
                 return Flow::Cancel;
             }
         }
+
+        // 2. Direct interaction with Industry Reforged blocks (no special tool held).
+        let Some(ref path) = clicked_path else {
+            return Flow::Continue;
+        };
+
+        // Breaker Panel & Disconnect Switch toggle directly on empty-hand right-click!
+        if matches!(path.as_str(), "breaker_panel" | "disconnect_switch")
+            && held_id.is_none()
+            && let Ok(mut rt) = runtime().lock()
+            && let Some(msg) = rt.wrench_interact(pos)
+        {
+            let _ = server
+                .messages()
+                .broadcast(Text::literal(format!("[Industry Reforged] {msg}")));
+            *event.cancellation_result = InteractionResult::Success;
+            return Flow::Cancel;
+        }
+
+        // GUI container machines: announce concise live status and let Horizon open the ModContainer GUI!
+        if GUI_CONTAINER_BLOCKS.contains(&path.as_str()) {
+            if let Ok(rt) = runtime().lock() {
+                let status = rt.inspect_position(pos);
+                let _ = server
+                    .messages()
+                    .broadcast(Text::literal(format!("[Industry Reforged] {status}")));
+            }
+            return Flow::Continue;
+        }
+
+        // All other non-container blocks (Alternator, Battery Bank, Transformer, Pumpjack, Wires, etc.):
+        // empty-hand right-click prints live status & telemetry instead of doing nothing!
+        if held_id.is_none()
+            && let Ok(rt) = runtime().lock()
+        {
+            let status = rt.inspect_position(pos);
+            let _ = server
+                .messages()
+                .broadcast(Text::literal(format!("[Industry Reforged] {status}")));
+            *event.cancellation_result = InteractionResult::Success;
+            return Flow::Cancel;
+        }
+
         Flow::Continue
     }
 

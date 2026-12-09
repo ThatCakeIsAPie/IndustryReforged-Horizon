@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "facing=north": {
       "model": "industry_reforged:block/fusion_reactor"
+    },
+    "facing=east": {
+      "model": "industry_reforged:block/fusion_reactor",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "industry_reforged:block/fusion_reactor",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "industry_reforged:block/fusion_reactor",
+      "y": 270
     }
   }
 }

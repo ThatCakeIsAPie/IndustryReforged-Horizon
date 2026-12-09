@@ -12,8 +12,8 @@ use crate::world::persistence::{
     vec_to_map,
 };
 use crate::world::sync::{
-    apply_live_hazards, pull_input_fluid, pull_input_items, push_output_fluid, push_output_items,
-    run_sync_transaction, sync_block_energy, sync_conveyor_with_world,
+    apply_live_hazards, pull_input_fluid, pull_input_items, pull_water_buckets, push_output_fluid,
+    push_output_items, run_sync_transaction, sync_block_energy, sync_conveyor_with_world,
 };
 use ir_core::{
     BlockPos, ConveyorId, Direction, FluidStack, IrConfig, ItemId, ItemStack, MOD_ID, MachineId,
@@ -112,6 +112,79 @@ pub const ALL_BLOCKS: &[&str] = &[
     "earth_landing_pad",
     "fusion_reactor",
     "superconductor_bus",
+];
+
+/// Every block that carries Horizon `ITEMS`, `FLUIDS`, or `ENERGY` block-entity storage and
+/// therefore needs a `BlockEntity::Mod` registered via `registrar.block_entity_type(...)`.
+pub const BLOCK_ENTITY_BLOCKS: &[&str] = &[
+    // Generators & storage
+    "alternator",
+    "coal_steam_boiler",
+    "battery_bank",
+    "gas_turbine",
+    "nuclear_reactor",
+    "fusion_reactor",
+    "traction_substation",
+    "charging_pad",
+    // Processing machines & furnaces
+    "electric_crusher",
+    "ore_washer",
+    "electric_furnace",
+    "coke_oven",
+    "blast_furnace",
+    "electric_arc_furnace",
+    "hall_heroult_cell",
+    "automated_assembler",
+    "chemical_leacher",
+    "coal_liquefaction_unit",
+    "distillation_refinery",
+    // Prefab multiblocks
+    "industrial_crusher_3x3",
+    "industrial_arc_furnace_3x3",
+    "industrial_arc_furnace_5x5",
+    "aluminum_potline_5x5",
+    // Logistics, mining, oil, defense & space
+    "powered_conveyor",
+    "conveyor_motor",
+    "vacuum_item_pipe",
+    "pumpjack",
+    "oil_pipeline",
+    "radar_survey_tower",
+    "quarry_controller",
+    "deep_bore_drill",
+    "automated_turret",
+    "roboport",
+    "rocket_silo",
+    "earth_landing_pad",
+];
+
+/// Every block backed by a `minecraft:furnace` / `minecraft:blast_furnace` template and a
+/// `ModContainer` menu so right-clicking it opens an interactive slot GUI directly.
+pub const GUI_CONTAINER_BLOCKS: &[&str] = &[
+    "coal_steam_boiler",
+    "electric_crusher",
+    "ore_washer",
+    "electric_furnace",
+    "coke_oven",
+    "blast_furnace",
+    "electric_arc_furnace",
+    "hall_heroult_cell",
+    "automated_assembler",
+    "coal_liquefaction_unit",
+    "distillation_refinery",
+    "chemical_leacher",
+    "nuclear_reactor",
+    "fusion_reactor",
+    "quarry_controller",
+    "deep_bore_drill",
+    "automated_turret",
+    "roboport",
+    "rocket_silo",
+    "earth_landing_pad",
+    "industrial_crusher_3x3",
+    "industrial_arc_furnace_3x3",
+    "industrial_arc_furnace_5x5",
+    "aluminum_potline_5x5",
 ];
 
 /// Complete V1 + V2 + V3 standalone item registry under `industry_reforged:`.
@@ -966,7 +1039,88 @@ impl WorldRuntime {
         }
     }
 
+    /// Lazily adopts an already-placed `industry_reforged:*` block into `WorldRuntime` (for example,
+    /// blocks placed via `/setblock` or before a mod update) and ensures the grid graph is up to date.
+    pub fn ensure_block_registered(&mut self, pos: BlockPos, block_path: &str, facing: Direction) {
+        let already = self
+            .placed_blocks
+            .get(&pos)
+            .is_some_and(|(p, _)| p == block_path);
+        if !already {
+            self.on_block_placed(pos, block_path, facing);
+        }
+        if self.topology_dirty {
+            self.grid = GridNetwork::from_graph(self.topology.build());
+            self.topology_dirty = false;
+        }
+    }
+
     pub fn inspect_position(&self, pos: BlockPos) -> String {
+        if let Some(boiler) = self.boilers.get(&pos) {
+            let hint = if boiler.water_tank.amount_mb() == 0 {
+                " | Fill with Water Bucket (click or put in slot)"
+            } else if boiler.burn_ticks_remaining == 0 && boiler.fuel_inv.is_empty() {
+                " | Load Coal/Charcoal in slots 1-3"
+            } else {
+                ""
+            };
+            return format!(
+                "Coal Steam Boiler | {:.0}°C | Water {}/{} mB | Steam {}/{} mB | Output {:.0} W{}",
+                boiler.temperature_c,
+                boiler.water_tank.amount_mb(),
+                boiler.water_tank.capacity_mb(),
+                boiler.steam_tank.amount_mb(),
+                boiler.steam_tank.capacity_mb(),
+                boiler.shaft_power_output_w,
+                hint
+            );
+        }
+        if let Some(machine) = self.machines.get(&pos) {
+            let mut power_part = "Unpowered (connect LV/MV wire + Alternator)".to_string();
+            if let Some(&node_id) = self.grid.graph.pos_to_node.get(&pos)
+                && let Some(node) = self.grid.node(node_id)
+                && let NodeDevice::MachineLoad(load) = &node.device
+            {
+                let mode_str = match load.terminal_mode {
+                    ir_grid::CurrentMode::Ac { frequency_hz, .. } => {
+                        format!("AC {frequency_hz:.1} Hz")
+                    }
+                    ir_grid::CurrentMode::Dc => "DC".to_string(),
+                    ir_grid::CurrentMode::Unpowered => "OFF".to_string(),
+                };
+                power_part = format!(
+                    "{:.0} V | {:.0} W | {} | Speed {:.0}%{}",
+                    load.terminal_voltage_v,
+                    load.supplied_power_w,
+                    mode_str,
+                    load.effective_speed * 100.0,
+                    if load.wrong_mode_stuttering {
+                        " [WRONG AC/DC MODE!]"
+                    } else {
+                        ""
+                    }
+                );
+            }
+            let fluid_part = if matches!(
+                machine.kind,
+                MachineKind::OreWasher | MachineKind::ChemicalLeacher
+            ) {
+                format!(
+                    " | Fluid {}/{} mB",
+                    machine.fluid_tank.amount_mb(),
+                    machine.fluid_tank.capacity_mb()
+                )
+            } else {
+                String::new()
+            };
+            return format!(
+                "{} | Progress {} ticks | {}{}",
+                machine.kind.as_str(),
+                machine.progress_ticks,
+                power_part,
+                fluid_part
+            );
+        }
         if let Some(&node_id) = self.grid.graph.pos_to_node.get(&pos)
             && let Some(node) = self.grid.node(node_id)
         {
@@ -1007,6 +1161,12 @@ impl WorldRuntime {
                         }
                     );
                 }
+                NodeDevice::DisconnectSwitch(sw) => {
+                    return format!(
+                        "Disconnect Switch | {}",
+                        if sw.closed { "CLOSED" } else { "LOCKED OPEN" }
+                    );
+                }
                 NodeDevice::Alternator(alt) => {
                     return format!(
                         "Alternator {:.0} V AC {:.1} Hz | {:.0}/{:.0} W",
@@ -1016,24 +1176,96 @@ impl WorldRuntime {
                         alt.max_power_w
                     );
                 }
+                NodeDevice::BatteryBank(bat) => {
+                    return format!(
+                        "Battery Bank {:.0} V DC | {:.1}/{:.1} Wh ({:.0}%)",
+                        bat.nominal_voltage_v,
+                        bat.stored_wh,
+                        bat.capacity_wh,
+                        if bat.capacity_wh > 0.0 {
+                            (bat.stored_wh / bat.capacity_wh) * 100.0
+                        } else {
+                            0.0
+                        }
+                    );
+                }
                 _ => return format!("Grid Node {pos} | {:.0} V", node.voltage_v),
             }
         }
-        if let Some(boiler) = self.boilers.get(&pos) {
+        if let Some(jack) = self.pumpjacks.get(&pos) {
             return format!(
-                "Coal Steam Boiler | {:.0}°C | Water {}/{} mB | Output {:.0} W",
-                boiler.temperature_c,
-                boiler.water_tank.amount_mb(),
-                boiler.water_tank.capacity_mb(),
-                boiler.shaft_power_output_w
+                "Oil Pumpjack | Crude {}/{} mB",
+                jack.output_tank.amount_mb(),
+                jack.output_tank.capacity_mb()
+            );
+        }
+        if let Some(liq) = self.liquefaction_units.get(&pos) {
+            return format!(
+                "Coal Liquefaction Unit | Steam {}/{} mB | Oil {}/{} mB",
+                liq.steam_tank.amount_mb(),
+                liq.steam_tank.capacity_mb(),
+                liq.oil_tank.amount_mb(),
+                liq.oil_tank.capacity_mb()
+            );
+        }
+        if let Some(refinery) = self.refineries.get(&pos) {
+            return format!(
+                "Distillation Refinery | Crude {} mB | Fuel {} mB | Acid {} mB",
+                refinery.crude_in.amount_mb(),
+                refinery.refined_fuel_out.amount_mb(),
+                refinery.sulfuric_acid_out.amount_mb()
+            );
+        }
+        if let Some(turbine) = self.gas_turbines.get(&pos) {
+            return format!(
+                "Gas Turbine | Fuel {}/{} mB",
+                turbine.fuel_tank.amount_mb(),
+                turbine.fuel_tank.capacity_mb()
+            );
+        }
+        if let Some(reactor) = self.nuclear_reactors.get(&pos) {
+            return format!(
+                "Nuclear Fission Reactor | Coolant {}/{} mB | Temp {:.0}°C",
+                reactor.coolant_tank.amount_mb(),
+                reactor.coolant_tank.capacity_mb(),
+                reactor.core_temp_c
+            );
+        }
+        if let Some(fusion) = self.fusion_reactors.get(&pos) {
+            return format!(
+                "Helium-3 Fusion Reactor | {:.0} MW | {:.0} MK | Fuel: {}",
+                fusion.output_power_w / 1_000_000.0,
+                fusion.ignition_temp_mk,
+                if fusion.active_ticks_remaining > 0 || !fusion.fuel_inv.is_empty() {
+                    "loaded"
+                } else {
+                    "empty (load Helium-3 Canister)"
+                }
             );
         }
         if let Some(silo) = self.rocket_silos.get(&pos) {
             return format!(
-                "Rocket Silo | {:.0}% assembled | Status: {:?}",
+                "Rocket Silo | {:.0}% assembled | Fuel {}/{} mB | Status: {:?}",
                 silo.assembly_progress() * 100.0,
+                silo.fuel_tank.amount_mb(),
+                silo.fuel_tank.capacity_mb(),
                 silo.status
             );
+        }
+        if let Some(quarry) = self.quarries.values().find(|q| q.controller_pos == pos) {
+            return format!(
+                "Gantry Quarry | Phase {:?} | Mined {} blocks",
+                quarry.phase, quarry.blocks_mined
+            );
+        }
+        if let Some(drill) = self.strip_drills.values().find(|d| d.origin == pos) {
+            return format!(
+                "Deep Bore Strip Drill | Y={} | Mined {} blocks",
+                drill.cursor_y, drill.blocks_mined
+            );
+        }
+        if let Some((path, _)) = self.placed_blocks.get(&pos) {
+            return format!("Industry Reforged: {path} at {pos} (ready)");
         }
         format!("No energized Industry Reforged component at {pos}")
     }
@@ -1064,10 +1296,14 @@ impl WorldRuntime {
         // 1. Pull real player/hopper/belt inputs from Horizon block-entity storage in 1 transaction.
         run_sync_transaction(host, |host, tx| {
             for (&pos, boiler) in &mut self.boilers {
-                pull_input_items(host, tx, level, pos, &mut boiler.fuel_inv, 2);
+                pull_water_buckets(host, tx, level, pos, &mut boiler.water_tank, 3, 3);
+                pull_input_items(host, tx, level, pos, &mut boiler.fuel_inv, 3);
                 pull_input_fluid(host, tx, level, pos, &mut boiler.water_tank, 0);
             }
             for (&pos, machine) in &mut self.machines {
+                if machine.kind == MachineKind::OreWasher {
+                    pull_water_buckets(host, tx, level, pos, &mut machine.fluid_tank, 3, 3);
+                }
                 pull_input_items(host, tx, level, pos, &mut machine.input_inv, 3);
                 if matches!(
                     machine.kind,
@@ -1077,7 +1313,7 @@ impl WorldRuntime {
                 }
             }
             for (&pos, liq) in &mut self.liquefaction_units {
-                pull_input_items(host, tx, level, pos, &mut liq.coal_inv, 4);
+                pull_input_items(host, tx, level, pos, &mut liq.coal_inv, 5);
                 pull_input_fluid(host, tx, level, pos, &mut liq.steam_tank, 0);
             }
             for (&pos, refinery) in &mut self.refineries {
@@ -1087,15 +1323,16 @@ impl WorldRuntime {
                 pull_input_fluid(host, tx, level, pos, &mut turbine.fuel_tank, 0);
             }
             for (&pos, reactor) in &mut self.nuclear_reactors {
-                pull_input_items(host, tx, level, pos, &mut reactor.fuel_inv, 2);
+                pull_water_buckets(host, tx, level, pos, &mut reactor.coolant_tank, 3, 3);
+                pull_input_items(host, tx, level, pos, &mut reactor.fuel_inv, 3);
                 pull_input_fluid(host, tx, level, pos, &mut reactor.coolant_tank, 0);
             }
             for (&pos, silo) in &mut self.rocket_silos {
-                pull_input_items(host, tx, level, pos, &mut silo.parts_inv, 8);
+                pull_input_items(host, tx, level, pos, &mut silo.parts_inv, 9);
                 pull_input_fluid(host, tx, level, pos, &mut silo.fuel_tank, 0);
             }
             for (&pos, fusion) in &mut self.fusion_reactors {
-                pull_input_items(host, tx, level, pos, &mut fusion.fuel_inv, 4);
+                pull_input_items(host, tx, level, pos, &mut fusion.fuel_inv, 5);
             }
         });
 

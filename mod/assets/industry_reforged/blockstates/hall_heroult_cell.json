@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "facing=north": {
       "model": "industry_reforged:block/hall_heroult_cell"
+    },
+    "facing=east": {
+      "model": "industry_reforged:block/hall_heroult_cell",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "industry_reforged:block/hall_heroult_cell",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "industry_reforged:block/hall_heroult_cell",
+      "y": 270
     }
   }
 }

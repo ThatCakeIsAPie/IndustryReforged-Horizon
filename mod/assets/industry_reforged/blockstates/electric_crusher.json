@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "facing=north": {
       "model": "industry_reforged:block/electric_crusher"
+    },
+    "facing=east": {
+      "model": "industry_reforged:block/electric_crusher",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "industry_reforged:block/electric_crusher",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "industry_reforged:block/electric_crusher",
+      "y": 270
     }
   }
 }

@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "facing=north": {
       "model": "industry_reforged:block/coal_liquefaction_unit"
+    },
+    "facing=east": {
+      "model": "industry_reforged:block/coal_liquefaction_unit",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "industry_reforged:block/coal_liquefaction_unit",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "industry_reforged:block/coal_liquefaction_unit",
+      "y": 270
     }
   }
 }
