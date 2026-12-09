@@ -1,6 +1,7 @@
 {
   "template": "minecraft:iron_block",
   "properties": {
-    "hardness": 4.0
+    "hardness": 4.0,
+    "occludes": false
   }
 }

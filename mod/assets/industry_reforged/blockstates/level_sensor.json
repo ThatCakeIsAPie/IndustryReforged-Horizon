@@ -1,7 +1,27 @@
 {
   "variants": {
-    "": {
+    "facing=north": {
       "model": "industry_reforged:block/level_sensor"
+    },
+    "facing=east": {
+      "model": "industry_reforged:block/level_sensor",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "industry_reforged:block/level_sensor",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "industry_reforged:block/level_sensor",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "industry_reforged:block/level_sensor",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "industry_reforged:block/level_sensor",
+      "x": 90
     }
   }
 }

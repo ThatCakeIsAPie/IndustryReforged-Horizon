@@ -1,6 +1,7 @@
 {
   "template": "minecraft:iron_bars",
   "properties": {
-    "hardness": 5.5
+    "hardness": 5.5,
+    "occludes": false
   }
 }

@@ -1,13 +1,20 @@
 #!/usr/bin/env python3
-"""Generates clean procedural 16x16 color-coded programmer art PNGs, blockstates,
-models, en_us.json, Horizon 0.2 block/item/fluid declarations, crafting recipes,
-and loot tables under mod/assets/industry_reforged/ and mod/data/industry_reforged/."""
+"""Generates custom preliminary 3D block models, pixel-art 16x16 textures & icons,
+Minecraft 26.3 / Horizon client item definitions (`assets/<id>/items/*.json`),
+blockstates, en_us.json, Horizon 0.2 block/item/fluid declarations, crafting
+recipes, loot tables, and 64x64 mod/icon.png."""
+
+from __future__ import annotations
 
 import json
-import os
-import struct
-import zlib
+import re
+import shutil
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ir_art
+import ir_models
 
 MOD_ID = "industry_reforged"
 ROOT = Path(__file__).resolve().parent.parent
@@ -15,170 +22,18 @@ MOD_DIR = ROOT / "mod"
 ASSETS = MOD_DIR / "assets" / MOD_ID
 DATA = MOD_DIR / "data" / MOD_ID
 
+# Tools that should use minecraft:item/handheld in hand
+HANDHELD_TOOLS = {
+    "engineers_wrench",
+    "multimeter",
+    "core_sampler",
+    "electric_drill",
+    "electric_chainsaw",
+}
 
-def write_png_16x16(path: Path, pixels: list[list[tuple[int, int, int, int]]]) -> None:
-    """Writes a 16x16 RGBA PNG using pure Python stdlib (no Pillow required)."""
-    width, height = 16, 16
-    raw = bytearray()
-    for y in range(height):
-        raw.append(0)  # filter type 0 (None)
-        for x in range(width):
-            r, g, b, a = pixels[y][x]
-            raw.extend((r, g, b, a))
-
-    def chunk(tag: bytes, data: bytes) -> bytes:
-        crc = zlib.crc32(tag + data) & 0xFFFFFFFF
-        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", crc)
-
-    ihdr = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
-    png = (
-        b"\x89PNG\r\n\x1a\n"
-        + chunk(b"IHDR", ihdr)
-        + chunk(b"IDAT", zlib.compress(bytes(raw), 9))
-        + chunk(b"IEND", b"")
-    )
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(png)
-
-
-def make_block_texture(
-    base: tuple[int, int, int],
-    accent: tuple[int, int, int],
-    pattern: str,
-) -> list[list[tuple[int, int, int, int]]]:
-    br, bg, bb = base
-    ar, ag, ab = accent
-    dark = (max(0, br - 35), max(0, bg - 35), max(0, bb - 35), 255)
-    light = (min(255, br + 28), min(255, bg + 28), min(255, bb + 28), 255)
-    base_rgba = (br, bg, bb, 255)
-    accent_rgba = (ar, ag, ab, 255)
-
-    grid = [[base_rgba for _ in range(16)] for _ in range(16)]
-
-    # Industrial riveted bezel border
-    for i in range(16):
-        grid[0][i] = dark
-        grid[15][i] = dark
-        grid[i][0] = dark
-        grid[i][15] = dark
-    for i in range(1, 15):
-        grid[1][i] = light
-        grid[i][1] = light
-    # Corner rivets
-    for y, x in [(2, 2), (2, 13), (13, 2), (13, 13)]:
-        grid[y][x] = dark
-
-    if pattern == "coil":
-        for y in range(4, 12, 2):
-            for x in range(4, 12):
-                grid[y][x] = accent_rgba
-    elif pattern == "wire":
-        for y in range(6, 10):
-            for x in range(0, 16):
-                grid[y][x] = accent_rgba
-        for y in range(0, 16):
-            for x in range(6, 10):
-                grid[y][x] = accent_rgba
-    elif pattern == "breaker":
-        for x in (4, 7, 10, 12):
-            for y in range(4, 12):
-                grid[y][x] = accent_rgba if y < 8 else (200, 45, 45, 255)
-    elif pattern == "hazard":
-        for y in range(3, 13):
-            for x in range(3, 13):
-                if ((x + y) // 2) % 2 == 0:
-                    grid[y][x] = accent_rgba
-                else:
-                    grid[y][x] = (35, 35, 38, 255)
-    elif pattern == "furnace":
-        for y in range(5, 13):
-            for x in range(4, 12):
-                grid[y][x] = accent_rgba if y > 8 else (45, 45, 50, 255)
-    elif pattern == "conveyor":
-        for y in range(2, 14):
-            for x in range(2, 14):
-                grid[y][x] = (48, 52, 58, 255) if y % 3 != 0 else accent_rgba
-        # Chevron arrow
-        for i in range(4):
-            grid[6 + i][4 + i] = (230, 195, 45, 255)
-            grid[6 + i][11 - i] = (230, 195, 45, 255)
-    elif pattern == "gantry":
-        for y in range(2, 14):
-            for x in range(2, 14):
-                if x == y or x + y == 15 or x in (2, 13) or y in (2, 13):
-                    grid[y][x] = accent_rgba
-                else:
-                    grid[y][x] = (0, 0, 0, 0)
-    elif pattern == "dc_cell":
-        for y in range(4, 12):
-            for x in range(3, 13):
-                grid[y][x] = accent_rgba if (x % 3 == 0) else (65, 95, 125, 255)
-    else:  # "plate"
-        for y in range(5, 11):
-            for x in range(5, 11):
-                grid[y][x] = accent_rgba
-
-    return grid
-
-
-def make_item_texture(
-    primary: tuple[int, int, int],
-    secondary: tuple[int, int, int],
-    shape: str,
-) -> list[list[tuple[int, int, int, int]]]:
-    pr, pg, pb = primary
-    sr, sg, sb = secondary
-    p = (pr, pg, pb, 255)
-    s = (sr, sg, sb, 255)
-    outline = (max(0, pr - 55), max(0, pg - 55), max(0, pb - 55), 255)
-    grid = [[(0, 0, 0, 0) for _ in range(16)] for _ in range(16)]
-
-    if shape == "ingot":
-        for y in range(5, 11):
-            for x in range(3, 13):
-                if y in (5, 10) or x in (3, 12):
-                    grid[y][x] = outline
-                elif y == 6:
-                    grid[y][x] = s
-                else:
-                    grid[y][x] = p
-    elif shape == "dust":
-        pts = [
-            (7, 5), (8, 5),
-            (6, 6), (7, 6), (8, 6), (9, 6),
-            (5, 7), (6, 7), (7, 7), (8, 7), (9, 7), (10, 7),
-            (4, 8), (5, 8), (6, 8), (7, 8), (8, 8), (9, 8), (10, 8), (11, 8),
-            (5, 9), (6, 9), (7, 9), (8, 9), (9, 9), (10, 9),
-            (6, 10), (7, 10), (8, 10), (9, 10),
-        ]
-        for x, y in pts:
-            grid[y][x] = s if (x + y) % 3 == 0 else p
-    elif shape == "tool":
-        for i in range(3, 13):
-            grid[15 - i][i] = p
-            if i + 1 < 15:
-                grid[15 - i][i + 1] = outline
-        for y in range(2, 6):
-            for x in range(10, 14):
-                grid[y][x] = s
-    elif shape == "goggles":
-        for y in range(6, 11):
-            for x in range(2, 7):
-                grid[y][x] = s if (3 <= x <= 5 and 7 <= y <= 9) else p
-            for x in range(9, 14):
-                grid[y][x] = s if (10 <= x <= 12 and 7 <= y <= 9) else p
-        grid[7][7] = p
-        grid[7][8] = p
-    else:  # "part"
-        for y in range(4, 12):
-            for x in range(4, 12):
-                dist = (x - 7.5) ** 2 + (y - 7.5) ** 2
-                if 6 <= dist <= 18:
-                    grid[y][x] = p
-                elif dist < 6:
-                    grid[y][x] = s
-
-    return grid
+# Vanilla templates that carry directional `facing` blockstate properties
+HORIZONTAL_FACING_TEMPLATES = {"minecraft:blast_furnace", "minecraft:furnace"}
+SIX_WAY_FACING_TEMPLATES = {"minecraft:observer"}
 
 
 # (id, display_name, base_rgb, accent_rgb, pattern, vanilla_template, hardness)
@@ -307,47 +162,95 @@ def write_json(path: Path, data: object) -> None:
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
+def build_blockstate(bid: str, template: str) -> dict[str, object]:
+    model_ref = f"{MOD_ID}:block/{bid}"
+    if template in HORIZONTAL_FACING_TEMPLATES:
+        return {
+            "variants": {
+                "facing=north": {"model": model_ref},
+                "facing=east": {"model": model_ref, "y": 90},
+                "facing=south": {"model": model_ref, "y": 180},
+                "facing=west": {"model": model_ref, "y": 270},
+            }
+        }
+    if template in SIX_WAY_FACING_TEMPLATES:
+        return {
+            "variants": {
+                "facing=north": {"model": model_ref},
+                "facing=east": {"model": model_ref, "y": 90},
+                "facing=south": {"model": model_ref, "y": 180},
+                "facing=west": {"model": model_ref, "y": 270},
+                "facing=up": {"model": model_ref, "x": 270},
+                "facing=down": {"model": model_ref, "x": 90},
+            }
+        }
+    return {"variants": {"": {"model": model_ref}}}
+
+
 def main() -> None:
+    # Clean previously generated asset directory so zero stale files remain
+    if ASSETS.exists():
+        shutil.rmtree(ASSETS)
+
     lang: dict[str, str] = {
         f"itemGroup.{MOD_ID}": "Industry Reforged",
         f"fluid.{MOD_ID}.steam": "Industrial Steam",
     }
 
+    # 1. Shared industrial material textures for 3D block models
+    shared_textures = ir_art.build_shared_block_textures()
+    for tname, pixels in shared_textures.items():
+        ir_art.write_png(ASSETS / "textures" / "block" / f"{tname}.png", pixels)
+
     pickaxe_blocks: list[str] = []
 
-    for bid, name, base, accent, pattern, template, hardness in BLOCKS:
+    # 2. All 58 blocks: bespoke face texture, custom 3D model, blockstate, 26.3 item def, Horizon declaration
+    for bid, name, base, accent, _pattern, template, hardness in BLOCKS:
         lang[f"block.{MOD_ID}.{bid}"] = name
         pickaxe_blocks.append(f"{MOD_ID}:{bid}")
 
-        # 16x16 procedural block texture
-        write_png_16x16(
+        # Bespoke 16x16 signature block face texture
+        ir_art.write_png(
             ASSETS / "textures" / "block" / f"{bid}.png",
-            make_block_texture(base, accent, pattern),
+            ir_art.build_block_face_texture(bid, base, accent),
         )
-        # Blockstate, block model, and block-item model
+
+        # Custom 3D cuboid block model + occlusion flag
+        block_model, occludes = ir_models.build_block_model(bid)
+        write_json(ASSETS / "models" / "block" / f"{bid}.json", block_model)
+
+        # Blockstate (directional for furnace/blast_furnace/observer templates)
+        write_json(ASSETS / "blockstates" / f"{bid}.json", build_blockstate(bid, template))
+
+        # Minecraft 26.3 / Horizon Client Item Definition (REQUIRED for inventory & Creative Tab icons!)
         write_json(
-            ASSETS / "blockstates" / f"{bid}.json",
-            {"variants": {"": {"model": f"{MOD_ID}:block/{bid}"}}},
-        )
-        write_json(
-            ASSETS / "models" / "block" / f"{bid}.json",
+            ASSETS / "items" / f"{bid}.json",
             {
-                "parent": "minecraft:block/cube_all",
-                "textures": {"all": f"{MOD_ID}:block/{bid}"},
+                "model": {
+                    "type": "minecraft:model",
+                    "model": f"{MOD_ID}:block/{bid}",
+                }
             },
         )
+
+        # Classic item model alias pointing to the 3D block model
         write_json(
             ASSETS / "models" / "item" / f"{bid}.json",
             {"parent": f"{MOD_ID}:block/{bid}"},
         )
-        # Horizon 0.2 block declaration
+
+        # Horizon 0.2 block declaration (set occludes=false for all non-full-cube 3D models)
+        props: dict[str, object] = {"hardness": hardness}
+        if not occludes:
+            props["occludes"] = False
         write_json(
             DATA / "horizon" / "block" / f"{bid}.json",
             {
                 "template": template,
-                "properties": {"hardness": hardness},
+                "properties": props,
             },
         )
+
         # Drop-self loot table
         write_json(
             DATA / "loot_table" / "blocks" / f"{bid}.json",
@@ -363,17 +266,29 @@ def main() -> None:
             },
         )
 
-    for iid, name, primary, secondary, shape in ITEMS:
+    # 3. All 49 standalone items: bespoke 16x16 pixel-art sprite, item model, 26.3 client item def
+    for iid, name, _primary, _secondary, _shape in ITEMS:
         lang[f"item.{MOD_ID}.{iid}"] = name
-        write_png_16x16(
+        ir_art.write_png(
             ASSETS / "textures" / "item" / f"{iid}.png",
-            make_item_texture(primary, secondary, shape),
+            ir_art.build_item_texture(iid),
         )
+        parent = "minecraft:item/handheld" if iid in HANDHELD_TOOLS else "minecraft:item/generated"
         write_json(
             ASSETS / "models" / "item" / f"{iid}.json",
             {
-                "parent": "minecraft:item/generated",
+                "parent": parent,
                 "textures": {"layer0": f"{MOD_ID}:item/{iid}"},
+            },
+        )
+        # Minecraft 26.3 / Horizon Client Item Definition (REQUIRED for inventory & Creative Tab icons!)
+        write_json(
+            ASSETS / "items" / f"{iid}.json",
+            {
+                "model": {
+                    "type": "minecraft:model",
+                    "model": f"{MOD_ID}:item/{iid}",
+                }
             },
         )
         write_json(
@@ -417,6 +332,7 @@ def main() -> None:
         MOD_DIR / "data" / "minecraft" / "tags" / "block" / "mineable" / "pickaxe.json",
         {"replace": False, "values": pickaxe_blocks},
     )
+
 
     # Complete Survival Crafting Recipes (V1 + Prefabs + V2 + V3)
     recipes = {
@@ -1166,17 +1082,99 @@ def main() -> None:
                 assert ing in known_ids, f"Recipe {rname} references unknown ingredient {ing}"
         write_json(DATA / "recipe" / f"{rname}.json", recipe)
 
-    # Emit mod/icon.png (crisp industrial coil badge)
-    write_png_16x16(
-        MOD_DIR / "icon.png",
-        make_block_texture((36, 44, 56), (240, 180, 41), "coil"),
-    )
+    # Emit crisp 64x64 mod/icon.png (industrial gear + golden lightning bolt)
+    ir_art.write_png(MOD_DIR / "icon.png", ir_art.build_mod_icon_64x64())
+
+    verify_assets()
 
     print(
-        f"Generated & validated {len(BLOCKS)} blocks, {len(ITEMS)} items, "
-        f"{len(fluid_tints)} fluids, 1 creative tab, and {len(recipes)} recipes under {MOD_DIR}"
+        f"Generated & verified {len(BLOCKS)} blocks (custom 3D models + items/*.json), "
+        f"{len(ITEMS)} items (bespoke 16x16 icons + items/*.json), "
+        f"{len(shared_textures)} shared material textures, {len(fluid_tints)} fluids, "
+        f"1 creative tab, {len(recipes)} recipes, and 64x64 mod/icon.png under {MOD_DIR}"
     )
+
+
+def verify_assets() -> None:
+    """Strict self-check mirroring Horizon 26.3 client item/model/texture/path rules."""
+    # 1. Verify 1:1 parity with Rust ALL_BLOCKS / ALL_ITEMS in mod/src/world/mod.rs
+    world_rs = (MOD_DIR / "src" / "world" / "mod.rs").read_text(encoding="utf-8")
+    m_blocks = re.search(r"pub const ALL_BLOCKS:\s*&\[&str\]\s*=\s*&\[(.*?)\];", world_rs, re.S)
+    m_items = re.search(r"pub const ALL_ITEMS:\s*&\[&str\]\s*=\s*&\[(.*?)\];", world_rs, re.S)
+    assert m_blocks and m_items, "Could not parse ALL_BLOCKS / ALL_ITEMS from mod/src/world/mod.rs"
+    rust_blocks = re.findall(r'"([a-z0-9_]+)"', m_blocks.group(1))
+    rust_items = re.findall(r'"([a-z0-9_]+)"', m_items.group(1))
+    py_blocks = [b[0] for b in BLOCKS]
+    py_items = [i[0] for i in ITEMS]
+    assert set(rust_blocks) == set(py_blocks), f"Block mismatch: {set(rust_blocks) ^ set(py_blocks)}"
+    assert set(rust_items) == set(py_items), f"Item mismatch: {set(rust_items) ^ set(py_items)}"
+
+    def check_png(path: Path) -> None:
+        assert path.exists(), f"Missing texture PNG: {path}"
+        data = path.read_bytes()
+        assert data.startswith(b"\x89PNG\r\n\x1a\n"), f"Invalid PNG header: {path}"
+
+    def check_model_ref(model_ref: str) -> None:
+        assert model_ref.startswith(f"{MOD_ID}:"), f"Expected {MOD_ID}: model ref, got {model_ref}"
+        rel = model_ref.split(":", 1)[1]
+        model_path = ASSETS / "models" / f"{rel}.json"
+        assert model_path.exists(), f"Missing model JSON {model_path} for ref {model_ref}"
+        doc = json.loads(model_path.read_text(encoding="utf-8"))
+        textures: dict[str, str] = doc.get("textures", {})
+        if rel.startswith("block/"):
+            assert "particle" in textures, f"Block model {model_path} missing 'particle' texture"
+        for slot, target in textures.items():
+            if target.startswith("#"):
+                assert target[1:] in textures, f"Unresolved texture slot ref {target} in {model_path}"
+            elif target.startswith(f"{MOD_ID}:"):
+                tex_rel = target.split(":", 1)[1]
+                check_png(ASSETS / "textures" / f"{tex_rel}.png")
+        for elem in doc.get("elements", []):
+            fr, to = elem["from"], elem["to"]
+            for i in range(3):
+                assert -16 <= fr[i] < to[i] <= 32, f"Invalid element bounds {fr}->{to} in {model_path}"
+            for face_name, face_def in elem["faces"].items():
+                tref = face_def["texture"]
+                assert tref.startswith("#") and tref[1:] in textures, (
+                    f"Element face {face_name} uses undefined texture {tref} in {model_path}"
+                )
+
+    # 2. Every block & item MUST have assets/<mod>/items/<id>.json pointing to a valid model
+    for bid in py_blocks:
+        item_def_path = ASSETS / "items" / f"{bid}.json"
+        assert item_def_path.exists(), f"Missing 26.3 client item def: {item_def_path}"
+        item_def = json.loads(item_def_path.read_text(encoding="utf-8"))
+        assert item_def["model"]["type"] == "minecraft:model"
+        check_model_ref(item_def["model"]["model"])
+
+        bs_path = ASSETS / "blockstates" / f"{bid}.json"
+        bs = json.loads(bs_path.read_text(encoding="utf-8"))
+        for v in bs["variants"].values():
+            check_model_ref(v["model"])
+
+    for iid in py_items:
+        item_def_path = ASSETS / "items" / f"{iid}.json"
+        assert item_def_path.exists(), f"Missing 26.3 client item def: {item_def_path}"
+        item_def = json.loads(item_def_path.read_text(encoding="utf-8"))
+        assert item_def["model"]["type"] == "minecraft:model"
+        check_model_ref(item_def["model"]["model"])
+
+    # 3. Verify every file path under mod/assets/ and mod/data/ matches Horizon's check_path rules
+    part_re = re.compile(r"^[a-z0-9_.-]+$")
+    for top in ("assets", "data"):
+        for p in (MOD_DIR / top).rglob("*"):
+            if p.is_file():
+                rel = p.relative_to(MOD_DIR).as_posix()
+                parts = rel.split("/")
+                assert len(parts) >= 3, f"Path too shallow: {rel}"
+                for part in parts:
+                    assert part and not part.endswith(".") and part_re.match(part), (
+                        f"Invalid Horizon content path: {rel}"
+                    )
+
+    check_png(MOD_DIR / "icon.png")
 
 
 if __name__ == "__main__":
     main()
+

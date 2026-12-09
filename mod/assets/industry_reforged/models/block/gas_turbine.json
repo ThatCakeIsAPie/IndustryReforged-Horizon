@@ -1,6 +1,147 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/block",
   "textures": {
-    "all": "industry_reforged:block/gas_turbine"
-  }
+    "particle": "industry_reforged:block/gas_turbine",
+    "base": "industry_reforged:block/mat_steel_dark",
+    "body": "industry_reforged:block/mat_steel_mid",
+    "front": "industry_reforged:block/gas_turbine",
+    "exhaust": "industry_reforged:block/mat_glow_orange",
+    "vents": "industry_reforged:block/mat_vents"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        3,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#base"
+        },
+        "south": {
+          "texture": "#base"
+        },
+        "east": {
+          "texture": "#base"
+        },
+        "west": {
+          "texture": "#base"
+        },
+        "up": {
+          "texture": "#base"
+        },
+        "down": {
+          "texture": "#base"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        3,
+        1.5
+      ],
+      "to": [
+        14,
+        13,
+        13.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#vents"
+        },
+        "east": {
+          "texture": "#vents"
+        },
+        "west": {
+          "texture": "#vents"
+        },
+        "up": {
+          "texture": "#body"
+        },
+        "down": {
+          "texture": "#vents"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        4.5,
+        13.5
+      ],
+      "to": [
+        12,
+        11.5,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#exhaust"
+        },
+        "south": {
+          "texture": "#exhaust"
+        },
+        "east": {
+          "texture": "#exhaust"
+        },
+        "west": {
+          "texture": "#exhaust"
+        },
+        "up": {
+          "texture": "#exhaust"
+        },
+        "down": {
+          "texture": "#exhaust"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        13,
+        4
+      ],
+      "to": [
+        10,
+        15.5,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#base"
+        },
+        "south": {
+          "texture": "#base"
+        },
+        "east": {
+          "texture": "#base"
+        },
+        "west": {
+          "texture": "#base"
+        },
+        "up": {
+          "texture": "#base"
+        },
+        "down": {
+          "texture": "#base"
+        }
+      }
+    }
+  ]
 }

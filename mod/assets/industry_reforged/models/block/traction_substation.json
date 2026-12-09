@@ -1,6 +1,179 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/block",
   "textures": {
-    "all": "industry_reforged:block/traction_substation"
-  }
+    "particle": "industry_reforged:block/traction_substation",
+    "tank": "industry_reforged:block/mat_steel_dark",
+    "front": "industry_reforged:block/traction_substation",
+    "hazard": "industry_reforged:block/mat_hazard",
+    "ins": "industry_reforged:block/mat_insulator_gold",
+    "coil": "industry_reforged:block/mat_copper_coil"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        3,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hazard"
+        },
+        "south": {
+          "texture": "#hazard"
+        },
+        "east": {
+          "texture": "#hazard"
+        },
+        "west": {
+          "texture": "#hazard"
+        },
+        "up": {
+          "texture": "#hazard"
+        },
+        "down": {
+          "texture": "#hazard"
+        }
+      }
+    },
+    {
+      "from": [
+        1.5,
+        3,
+        1.5
+      ],
+      "to": [
+        14.5,
+        12,
+        14.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#tank"
+        },
+        "east": {
+          "texture": "#coil"
+        },
+        "west": {
+          "texture": "#coil"
+        },
+        "up": {
+          "texture": "#tank"
+        },
+        "down": {
+          "texture": "#tank"
+        }
+      }
+    },
+    {
+      "from": [
+        2.5,
+        12,
+        5.5
+      ],
+      "to": [
+        5.5,
+        16,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#ins"
+        },
+        "south": {
+          "texture": "#ins"
+        },
+        "east": {
+          "texture": "#ins"
+        },
+        "west": {
+          "texture": "#ins"
+        },
+        "up": {
+          "texture": "#ins"
+        },
+        "down": {
+          "texture": "#ins"
+        }
+      }
+    },
+    {
+      "from": [
+        10.5,
+        12,
+        5.5
+      ],
+      "to": [
+        13.5,
+        16,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#ins"
+        },
+        "south": {
+          "texture": "#ins"
+        },
+        "east": {
+          "texture": "#ins"
+        },
+        "west": {
+          "texture": "#ins"
+        },
+        "up": {
+          "texture": "#ins"
+        },
+        "down": {
+          "texture": "#ins"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        14.5,
+        6.5
+      ],
+      "to": [
+        13,
+        15.8,
+        7.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#coil"
+        },
+        "south": {
+          "texture": "#coil"
+        },
+        "east": {
+          "texture": "#coil"
+        },
+        "west": {
+          "texture": "#coil"
+        },
+        "up": {
+          "texture": "#coil"
+        },
+        "down": {
+          "texture": "#coil"
+        }
+      }
+    }
+  ]
 }

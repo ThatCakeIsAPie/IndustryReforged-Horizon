@@ -1,6 +1,7 @@
 {
   "template": "minecraft:furnace",
   "properties": {
-    "hardness": 4.5
+    "hardness": 4.5,
+    "occludes": false
   }
 }

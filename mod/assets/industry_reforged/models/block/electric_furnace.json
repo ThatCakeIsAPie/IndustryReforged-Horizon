@@ -1,6 +1,146 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/block",
   "textures": {
-    "all": "industry_reforged:block/electric_furnace"
-  }
+    "particle": "industry_reforged:block/electric_furnace",
+    "steel": "industry_reforged:block/mat_steel_mid",
+    "front": "industry_reforged:block/electric_furnace",
+    "vents": "industry_reforged:block/mat_vents",
+    "copper": "industry_reforged:block/mat_copper_solid"
+  },
+  "elements": [
+    {
+      "from": [
+        0.5,
+        0,
+        0.5
+      ],
+      "to": [
+        15.5,
+        15,
+        15.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#steel"
+        },
+        "east": {
+          "texture": "#vents"
+        },
+        "west": {
+          "texture": "#vents"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "down": {
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        5,
+        6
+      ],
+      "to": [
+        0.5,
+        10,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#copper"
+        },
+        "south": {
+          "texture": "#copper"
+        },
+        "east": {
+          "texture": "#copper"
+        },
+        "west": {
+          "texture": "#copper"
+        },
+        "up": {
+          "texture": "#copper"
+        },
+        "down": {
+          "texture": "#copper"
+        }
+      }
+    },
+    {
+      "from": [
+        15.5,
+        5,
+        6
+      ],
+      "to": [
+        16,
+        10,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#copper"
+        },
+        "south": {
+          "texture": "#copper"
+        },
+        "east": {
+          "texture": "#copper"
+        },
+        "west": {
+          "texture": "#copper"
+        },
+        "up": {
+          "texture": "#copper"
+        },
+        "down": {
+          "texture": "#copper"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        15,
+        4
+      ],
+      "to": [
+        12,
+        16,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#vents"
+        },
+        "south": {
+          "texture": "#vents"
+        },
+        "east": {
+          "texture": "#vents"
+        },
+        "west": {
+          "texture": "#vents"
+        },
+        "up": {
+          "texture": "#vents"
+        },
+        "down": {
+          "texture": "#vents"
+        }
+      }
+    }
+  ]
 }

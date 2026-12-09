@@ -1,6 +1,7 @@
 {
   "template": "minecraft:redstone_torch",
   "properties": {
-    "hardness": 1.0
+    "hardness": 1.0,
+    "occludes": false
   }
 }

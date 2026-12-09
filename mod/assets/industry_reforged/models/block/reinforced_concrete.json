@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures": {
-    "all": "industry_reforged:block/reinforced_concrete"
+    "all": "industry_reforged:block/reinforced_concrete",
+    "particle": "industry_reforged:block/reinforced_concrete"
   }
 }

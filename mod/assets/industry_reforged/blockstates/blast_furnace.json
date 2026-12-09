@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "facing=north": {
       "model": "industry_reforged:block/blast_furnace"
+    },
+    "facing=east": {
+      "model": "industry_reforged:block/blast_furnace",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "industry_reforged:block/blast_furnace",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "industry_reforged:block/blast_furnace",
+      "y": 270
     }
   }
 }

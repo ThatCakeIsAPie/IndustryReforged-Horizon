@@ -1,6 +1,249 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/block",
   "textures": {
-    "all": "industry_reforged:block/hall_heroult_cell"
-  }
+    "particle": "industry_reforged:block/hall_heroult_cell",
+    "pot": "industry_reforged:block/mat_steel_dark",
+    "front": "industry_reforged:block/hall_heroult_cell",
+    "bath": "industry_reforged:block/mat_molten_al",
+    "bridge": "industry_reforged:block/mat_steel_light",
+    "anode": "industry_reforged:block/mat_graphite"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        9.5,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#pot"
+        },
+        "east": {
+          "texture": "#pot"
+        },
+        "west": {
+          "texture": "#pot"
+        },
+        "up": {
+          "texture": "#bath",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#pot"
+        }
+      }
+    },
+    {
+      "from": [
+        0.5,
+        9.5,
+        6.5
+      ],
+      "to": [
+        2.5,
+        15,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#bridge"
+        },
+        "south": {
+          "texture": "#bridge"
+        },
+        "east": {
+          "texture": "#bridge"
+        },
+        "west": {
+          "texture": "#bridge"
+        },
+        "up": {
+          "texture": "#bridge"
+        },
+        "down": {
+          "texture": "#bridge"
+        }
+      }
+    },
+    {
+      "from": [
+        13.5,
+        9.5,
+        6.5
+      ],
+      "to": [
+        15.5,
+        15,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#bridge"
+        },
+        "south": {
+          "texture": "#bridge"
+        },
+        "east": {
+          "texture": "#bridge"
+        },
+        "west": {
+          "texture": "#bridge"
+        },
+        "up": {
+          "texture": "#bridge"
+        },
+        "down": {
+          "texture": "#bridge"
+        }
+      }
+    },
+    {
+      "from": [
+        0.5,
+        13.5,
+        6
+      ],
+      "to": [
+        15.5,
+        15.5,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#bridge"
+        },
+        "south": {
+          "texture": "#bridge"
+        },
+        "east": {
+          "texture": "#bridge"
+        },
+        "west": {
+          "texture": "#bridge"
+        },
+        "up": {
+          "texture": "#bridge"
+        },
+        "down": {
+          "texture": "#bridge"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        9.5,
+        6.5
+      ],
+      "to": [
+        6,
+        13.5,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#anode"
+        },
+        "south": {
+          "texture": "#anode"
+        },
+        "east": {
+          "texture": "#anode"
+        },
+        "west": {
+          "texture": "#anode"
+        },
+        "up": {
+          "texture": "#anode"
+        },
+        "down": {
+          "texture": "#anode"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        9.5,
+        6.5
+      ],
+      "to": [
+        9,
+        13.5,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#anode"
+        },
+        "south": {
+          "texture": "#anode"
+        },
+        "east": {
+          "texture": "#anode"
+        },
+        "west": {
+          "texture": "#anode"
+        },
+        "up": {
+          "texture": "#anode"
+        },
+        "down": {
+          "texture": "#anode"
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        9.5,
+        6.5
+      ],
+      "to": [
+        12,
+        13.5,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#anode"
+        },
+        "south": {
+          "texture": "#anode"
+        },
+        "east": {
+          "texture": "#anode"
+        },
+        "west": {
+          "texture": "#anode"
+        },
+        "up": {
+          "texture": "#anode"
+        },
+        "down": {
+          "texture": "#anode"
+        }
+      }
+    }
+  ]
 }

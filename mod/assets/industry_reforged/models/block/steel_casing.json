@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures": {
-    "all": "industry_reforged:block/steel_casing"
+    "all": "industry_reforged:block/steel_casing",
+    "particle": "industry_reforged:block/steel_casing"
   }
 }

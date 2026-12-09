@@ -1,6 +1,218 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/block",
   "textures": {
-    "all": "industry_reforged:block/aluminum_potline_5x5"
-  }
+    "particle": "industry_reforged:block/aluminum_potline_5x5",
+    "base": "industry_reforged:block/mat_steel_dark",
+    "front": "industry_reforged:block/aluminum_potline_5x5",
+    "bath": "industry_reforged:block/mat_molten_al",
+    "bus": "industry_reforged:block/mat_glow_cyan",
+    "bridge": "industry_reforged:block/mat_steel_light",
+    "anode": "industry_reforged:block/mat_graphite"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        3,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#base"
+        },
+        "south": {
+          "texture": "#base"
+        },
+        "east": {
+          "texture": "#base"
+        },
+        "west": {
+          "texture": "#base"
+        },
+        "up": {
+          "texture": "#base"
+        },
+        "down": {
+          "texture": "#base"
+        }
+      }
+    },
+    {
+      "from": [
+        0.5,
+        3,
+        0.5
+      ],
+      "to": [
+        15.5,
+        10.5,
+        15.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#front",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#base"
+        },
+        "west": {
+          "texture": "#base"
+        },
+        "up": {
+          "texture": "#bath"
+        },
+        "down": {
+          "texture": "#base"
+        }
+      }
+    },
+    {
+      "from": [
+        0.5,
+        10.5,
+        2
+      ],
+      "to": [
+        15.5,
+        13.5,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#bridge"
+        },
+        "south": {
+          "texture": "#bridge"
+        },
+        "east": {
+          "texture": "#bridge"
+        },
+        "west": {
+          "texture": "#bridge"
+        },
+        "up": {
+          "texture": "#bridge"
+        },
+        "down": {
+          "texture": "#bridge"
+        }
+      }
+    },
+    {
+      "from": [
+        0.5,
+        10.5,
+        11
+      ],
+      "to": [
+        15.5,
+        13.5,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#bridge"
+        },
+        "south": {
+          "texture": "#bridge"
+        },
+        "east": {
+          "texture": "#bridge"
+        },
+        "west": {
+          "texture": "#bridge"
+        },
+        "up": {
+          "texture": "#bridge"
+        },
+        "down": {
+          "texture": "#bridge"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        13.5,
+        1.5
+      ],
+      "to": [
+        14,
+        15.5,
+        14.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#bus"
+        },
+        "south": {
+          "texture": "#bus"
+        },
+        "east": {
+          "texture": "#bus"
+        },
+        "west": {
+          "texture": "#bus"
+        },
+        "up": {
+          "texture": "#bus"
+        },
+        "down": {
+          "texture": "#bus"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        10.5,
+        6
+      ],
+      "to": [
+        10,
+        14,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#anode"
+        },
+        "south": {
+          "texture": "#anode"
+        },
+        "east": {
+          "texture": "#anode"
+        },
+        "west": {
+          "texture": "#anode"
+        },
+        "up": {
+          "texture": "#anode"
+        },
+        "down": {
+          "texture": "#anode"
+        }
+      }
+    }
+  ]
 }

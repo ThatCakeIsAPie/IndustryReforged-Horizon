@@ -1,6 +1,7 @@
 {
   "template": "minecraft:observer",
   "properties": {
-    "hardness": 2.5
+    "hardness": 2.5,
+    "occludes": false
   }
 }
